@@ -6,7 +6,7 @@ Before starting work, read `.context/tasks.md`. It is the ordered queue. After f
 
 The single public site for Ritesh Firodiya, deployed to GitHub Pages at https://ritesh-firodiya.github.io/ by GitHub Actions on every push to `main`. Statically exported: no server, no request-time data.
 
-It shows Ritesh's work: hobby side projects, beside his day job (decided 2026-10-31). No page pitches him for a job. People who use the apps, and store reviewers, get Support and Legal, reached from the footer, not the header.
+It shows Ritesh's work: hobby side projects, beside a day job (decided 2026-10-31). No page pitches him for a job. People who use the apps, and store reviewers, get Support and Legal, reached from the footer, not the header.
 
 ## Commands
 

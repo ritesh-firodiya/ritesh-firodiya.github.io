@@ -2,6 +2,7 @@
   "name": "ritesh-firodiya.github.io",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "contrast": "node scripts/check-contrast.mjs",
@@ -11,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "check": "pnpm sync && pnpm contrast && pnpm lint && pnpm typecheck && pnpm test:data && pnpm test:sync && pnpm build && pnpm test:export",
     "postbuild": "node scripts/postbuild.mjs",
-    "test:data": "node --test tests/data.test.mjs tests/stages.test.mjs",
+    "test:data": "node --test tests/data.test.mjs tests/stages.test.mjs tests/schema.test.mjs",
     "test:sync": "node --test tests/sync.test.mjs",
     "test:export": "node --test tests/export.test.mjs",
     "test": "node --test tests/",
@@ -22,11 +23,12 @@
     "lucide-react": "^1.47.0",
     "next": "16.4.3",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

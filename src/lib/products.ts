@@ -1,87 +1,27 @@
 import raw from "@/data/products.json";
 import { generated } from "@/lib/generated";
+import type { z } from "zod";
+import { productSchema, productsFileSchema, modelSchema, platformStateSchema, platformSchema } from "@/lib/schema";
 
 /**
- * The five monetization models, and they render at equal visual weight.
+ * The monetization models, rendered at equal visual weight.
  *
  * `per-period` is the one that needs explaining: Chitragupt sells a separate
  * purchase for each assessment year, so the charge repeats annually but nothing
  * auto-renews. Calling that "one-time" would be misleading and calling it a
  * "subscription" would be wrong, so it gets its own name.
  */
-export type Model =
-  | "free"
-  | "free-ads"
-  | "one-time"
-  | "subscription"
-  | "per-period"
-  | "undecided";
+export type Model = z.infer<typeof modelSchema>;
 
 /** Where a build actually is. `closed` and `none` both mean "you cannot install
  *  this", and both must render disabled WITH the reason rather than hidden. */
-export type PlatformState = "live" | "beta" | "closed" | "none";
+export type PlatformState = z.infer<typeof platformStateSchema>;
+export type Platform = z.infer<typeof platformSchema>;
+/** Field notes live on the schema in src/lib/schema.ts. */
+export type Product = z.infer<typeof productSchema>;
 
-export type Platform = {
-  state: PlatformState;
-  label: string;
-  url: string | null;
-  note: string;
-  /** For a `closed` platform: where a tester goes to install — the Play
-   *  opt-in page, or a public TestFlight link. */
-  testUrl?: string;
-  /** For a closed Android track that admits a Google Group: the group anyone
-   *  can join without asking. With it, nobody has to send an email address. */
-  groupUrl?: string;
-};
-
-export type Product = {
-  slug: string;
-  name: string;
-  /** How far along it is, in two or three words. The colour is derived from
-   *  the platforms; only the words are typed. */
-  stageLabel: string;
-  /** A product with no screenshot can show one of its own design screens
-   *  instead, live. Path inside its design set: "web/tax/tax.html". */
-  embed?: string;
-  /** A product with a site AND an app names a phone screen too, shown beside
-   *  the web one. Path inside its design set: "mobile/home/home.html". */
-  embedMobile?: string;
-  /** Which store screenshots to show, best first, by file name without the
-   *  extension: "01-today". The listing's own order is written for a store
-   *  page; a tilted close-up reads badly at card size, so the straight-on
-   *  shots are named here. Without it, the listing order is used. */
-  shots?: string[];
-  /** The store screenshots are bare screens with no device and no backdrop,
-   *  so the card draws both: a phone on this colour, the product's own brand
-   *  colour, at the size store art shows one. Store art leaves this off. */
-  shotTint?: string;
-  fullName: string;
-  tagline: string;
-  blurb: string;
-  sourceOfTruth: string;
-  model: Model;
-  price: string | null;
-  priceNote: string | null;
-  modelDetail: string;
-  tiers?: { label: string; amount: string; unit: string; note: string }[];
-  ads: string | null;
-  adSurfaces: { kind: string; where: string; absent?: boolean }[];
-  offline: string | null;
-  analytics: string | null;
-  analyticsNote?: string;
-  version: string | null;
-  notBuilt?: boolean;
-  unreleasedNote?: string;
-  platforms: Partial<Record<"web" | "ios" | "android", Platform>>;
-  stack: string[];
-  features: { icon: string; title: string; body: string }[];
-  permissions: { name: string; why: string; absent?: boolean }[];
-  screens: string[];
-  kind: "app" | "platform";
-  /** Public source, where one exists. Null while a product is commercial. */
-  repo: string | null;
-  legal: { privacy: string | null; delete: string | null; privacyNote?: string };
-};
+/** Parsed, not cast: a wrong or missing field stops the build and names itself. */
+const data = productsFileSchema.parse(raw);
 
 /** The product's own store art, resized by scripts/sync-context.mjs at build
  *  time. Nothing is committed here: re-shoot the listing in the product repo
@@ -101,7 +41,7 @@ export function shotsOf(p: Pick<Product, "slug" | "shots">, limit = 3): Shot[] {
   return [...named, ...all.filter((s) => !named.includes(s))].slice(0, limit);
 }
 
-export const verifiedOn: string = raw.verifiedOn;
+export const verifiedOn: string = data.verifiedOn;
 /**
  * **The array order in products.json is the running order of this site** —
  * set by hand (Oct 2026), not derived. Each row of four on the home page is
@@ -109,7 +49,7 @@ export const verifiedOn: string = raw.verifiedOn;
  * the products table, the landing page, the résumé, "more products".
  * To re-order the site, re-order the file.
  */
-export const products = raw.products as unknown as Product[];
+export const products: Product[] = data.products;
 
 export const bySlug = (slug: string): Product | undefined =>
   products.find((p) => p.slug === slug);

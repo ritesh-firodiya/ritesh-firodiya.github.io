@@ -6,8 +6,16 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: &notes
+      # Notes about the site, not the site. The build never reads this repo's
+      # own .context; it pulls product wikis from the product repos instead.
+      - ".context/**"
+      - "README.md"
+      - "CLAUDE.md"
+      - ".githooks/**"
   pull_request:
     branches: [main]
+    paths-ignore: *notes
   workflow_dispatch:
 
 permissions:

@@ -1,4 +1,4 @@
-# Marketing context — the portfolio
+# Marketing context: the portfolio
 
 Who the site is for and what it must do: `CLAUDE.md` → "What this is". This file
 holds only where readers come from.

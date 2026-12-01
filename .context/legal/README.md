@@ -1,4 +1,4 @@
-# Legal — the portfolio
+# Legal: the portfolio
 
 This site hosts every app's privacy policy and terms: `public/legal/<app>/`
 plus `public/legal/terms.html`, served at https://ritesh-firodiya.github.io/legal/.

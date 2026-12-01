@@ -1,4 +1,4 @@
-# Runbook — deploy
+# Runbook: deploy
 
 Push to `main` → `.github/workflows/deploy.yml`: lint, typecheck, contrast, data
 tests, sync tests, **`pnpm sync`**, build, export tests, then publish `out/`. A

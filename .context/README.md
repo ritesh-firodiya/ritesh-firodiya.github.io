@@ -1,4 +1,4 @@
-# .context — ritesh-firodiya.github.io
+# .context: ritesh-firodiya.github.io
 
 Non-code material for the portfolio site. Layout follows the canon
 `context-layout` standard (`canon standards` shows where it lives).

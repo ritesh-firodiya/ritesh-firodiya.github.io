@@ -1,4 +1,4 @@
-# Support — the portfolio
+# Support: the portfolio
 
 `/support/` is the support URL in every app's store listing. It offers a Gmail
 compose link and a mail-app link (`src/lib/mail.ts`), because a `mailto:` link

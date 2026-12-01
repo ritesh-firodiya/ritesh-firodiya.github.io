@@ -104,19 +104,24 @@ test("the wikis exported, one page per wiki page", () => {
 });
 
 test("every published design set loads its shell and libraries from this host", () => {
-  // The shell names its CDNs as strings in boot.js; the sync points them at
-  // /designs/_vendor/, and each set's shell.js at /designs/_shell/. A set
+  // Every set opens in the one published shell, Babul's design-shell, at
+  // /designs/_shell/, with its libraries as local copies in vendor/. A set
   // still calling a CDN, or a file that did not ship, is a broken page that
   // passes every other check.
-  const boot = readFileSync(join(out, "designs", "_shell", "boot.js"), "utf8");
+  const shell = join(out, "designs", "_shell");
+  const boot = readFileSync(join(shell, "boot.js"), "utf8");
   assert.ok(!/https:\/\//.test(boot), "boot.js still names a remote URL");
-  const vendored = [...boot.matchAll(/"\/designs\/_vendor\/([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(vendored.length > 0, "boot.js names no vendored file");
-  for (const f of vendored) assert.ok(existsSync(join(out, "designs", "_vendor", f)), `${f} did not ship`);
+  const libs = [...boot.matchAll(/"vendor\/([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(libs.length > 0, "boot.js names no vendor/ library");
+  for (const f of libs) assert.ok(existsSync(join(shell, "vendor", f)), `vendor/${f} did not ship`);
+  for (const f of [...boot.matchAll(/"\/designs\/_vendor\/([^"]+)"/g)].map((m) => m[1])) {
+    assert.ok(existsSync(join(out, "designs", "_vendor", f)), `${f} did not ship`);
+  }
   const designs = JSON.parse(readFileSync(join(root, "src/data/generated/designs.json"), "utf8"));
   for (const slug of Object.keys(designs.sets)) {
     const loader = readFileSync(join(out, "designs", slug, "shell.js"), "utf8");
     assert.ok(loader.includes('var SHELL = "/designs/_shell/";'), `${slug}: shell.js does not load the published shell`);
+    assert.ok(!existsSync(join(out, "designs", slug, "shell")), `${slug}: its own copy of the shell was published`);
     for (const j of designs.sets[slug].journeys) assert.ok(existsSync(join(out, j.path)), `${slug}: ${j.path} did not ship`);
   }
 });

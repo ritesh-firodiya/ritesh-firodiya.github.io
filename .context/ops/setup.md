@@ -13,7 +13,7 @@ GitHub repo secrets, all read-only on product repos. Copies are in
 
 - `DESIGNS_TOKEN` is the PAT named "portfolio-context-ritvi-apps", created 2026-10-04. It is scoped to named repos, so a new product read with it means adding its repo to this token. The older "portfolio-designs" token is unused.
 - A fine-grained PAT covers one owner, so a product under another owner gets a deploy key and a `key:` entry in `scripts/designs/sources.mjs`.
-- No repo is read with a deploy key since 2026-12-01: Babul is private and none of its designs are published, and scrvio and dwarseva are archived. The `DEPLOY_KEY_*` secrets are unused and can be deleted.
-- The design shell comes from a pinned public commit of `ritesh-firodiya/canon-band` (`SHELL` in `scripts/designs/sources.mjs`); no secret.
+- `babulhq/babul` is under another owner than `DESIGNS_TOKEN`'s. It is read for its design set and `design-shell/` only, with the token if it can, else with the read-only deploy key in `DEPLOY_KEY_BABUL` (`fallbackKey` in `scripts/designs/sources.mjs`). If neither works the deploy stops. Scrvio and dwarseva are archived; `DEPLOY_KEY_SCRVIO`, `DEPLOY_KEY_DWARSEVA` and `DEPLOY_KEY_CANON` are unused.
+- The design shell every set opens in is Babul's `design-shell/`, from the same clone and commit as Babul's set.
 
 What happens when one fails: `.context/ops/runbooks/deploy.md`.

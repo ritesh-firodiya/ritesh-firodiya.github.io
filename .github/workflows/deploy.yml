@@ -78,6 +78,9 @@ jobs:
       - name: Pull design sets, wikis and store art from the private app repos
         env:
           DESIGNS_TOKEN: ${{ secrets.DESIGNS_TOKEN }}
+          # babulhq/babul is under another owner than the token's; when the
+          # token cannot read it, its read-only deploy key does.
+          DEPLOY_KEY_BABUL: ${{ secrets.DEPLOY_KEY_BABUL }}
           DESIGNS_SOURCE: remote
         run: |
           test -n "$DESIGNS_TOKEN" || {

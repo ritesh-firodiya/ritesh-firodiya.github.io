@@ -349,7 +349,8 @@ const architecture = {};
 const PRODUCTS = new Set(JSON.parse(await readFile("src/data/products.json", "utf8")).products.map((p) => p.slug));
 
 for (const [slug, source] of Object.entries(sets)) {
-  if (!PRODUCTS.has(slug)) continue;
+  /* A designs-only set (Babul) lends its screens and nothing else. */
+  if (!PRODUCTS.has(slug) || source.designsOnly) continue;
   const m = await syncMedia(slug, source.root);
   if (m) media[slug] = m;
   const w = await syncWiki(slug, source.root);

@@ -36,14 +36,21 @@ export const SETS = {
   "learning-platform": { repo: "ritvi-apps/learning-platform" },
   /* Public repo: any token, or none, can read it. */
   cooking: { repo: "ritvi-apps/cooking" },
-  /* Babul is proprietary and its repo private: none of its designs are
-     published here. Archived repos are not products and are not read. */
+  /* Babul is proprietary. Only its design set and the design shell every set
+     opens in (design-shell/) are read: no wiki, store art, records or source.
+     Archived repos are not products and are not read. */
+  /* babulhq is another owner than DESIGNS_TOKEN's (a fine-grained PAT covers
+     one owner), so when the token cannot read it, a read-only deploy key on
+     babulhq/babul in DEPLOY_KEY_BABUL does. Neither working stops the build. */
+  babul: { repo: "babulhq/babul", designsOnly: true, fallbackKey: "DEPLOY_KEY_BABUL" },
 };
 
 const SUBDIR = ".context/designs";
 /** Everything the site reads from a product repo, and nothing else. The wiki
  *  and the store art come from the same clone as the designs, so there is one
  *  token, one fetch and one commit SHA per product. */
+/** What a `designsOnly` set reads: its designs, and Babul's design shell. */
+const DESIGNS_ONLY = [SUBDIR, "design-shell"];
 const SPARSE = [
   SUBDIR,
   ".context/wiki",
@@ -97,7 +104,7 @@ const redact = (text, token) =>
  * The clone is cached by commit SHA under node_modules/.cache. A second run on
  * an unchanged repo does one `ls-remote` and stops.
  */
-function cloneSparse(slug, repo, token, keyName) {
+function cloneSparse(slug, repo, token, keyName, sparse = SPARSE) {
   const dir = join(CACHE, slug);
   const stamp = join(CACHE, `${slug}.sha`);
   let url = `https://x-access-token:${token}@github.com/${repo}.git`;
@@ -129,7 +136,7 @@ function cloneSparse(slug, repo, token, keyName) {
     }
     throw new Error(`${repo}: cannot reach repo — ${redact(String(e.stderr || e.message || ""), token)}
   Check, in this order:
-    1. the PAT's resource owner is the ORG (ritvi-apps), not your user account
+    1. the PAT's resource owner is the ORG that owns ${repo.split("/")[0]}, not your user account
     2. an org owner has approved it — fine-grained PATs start pending
     3. ${repo} is in its selected repositories
     4. it grants Contents: read`);
@@ -138,7 +145,7 @@ function cloneSparse(slug, repo, token, keyName) {
   /* The stamp names what was checked out as well as which commit. A clone
      cached before SPARSE gained a folder has the same SHA and none of that
      folder's files — every wiki would come back empty, silently. */
-  const want = `${head} ${SPARSE.join(",")}`;
+  const want = `${head} ${sparse.join(",")}`;
   if (existsSync(dir) && existsSync(stamp) && readFileSync(stamp, "utf8").trim() === want) {
     return { dir: join(dir, SUBDIR), root: dir, sha: head, cached: true };
   }
@@ -147,7 +154,7 @@ function cloneSparse(slug, repo, token, keyName) {
   mkdirSync(CACHE, { recursive: true });
   try {
     git(["clone", "--depth", "1", "--filter=blob:none", "--sparse", "--quiet", url, dir]);
-    git(["sparse-checkout", "set", ...SPARSE], dir);
+    git(["sparse-checkout", "set", ...sparse], dir);
   } catch (e) {
     throw new Error(`${repo}: sparse clone failed — ${redact(String(e.stderr || e.message || ""), token)}`);
   }
@@ -180,13 +187,26 @@ export function resolveSources() {
         missing.push(`${slug} (${cfg.repo} needs the deploy key in ${cfg.key})`);
         continue;
       }
-      const r = cloneSparse(slug, cfg.repo, token, cfg.key);
+      const sparse = cfg.designsOnly ? DESIGNS_ONLY : SPARSE;
+      let r;
+      try {
+        r = cloneSparse(slug, cfg.repo, token, cfg.key, sparse);
+      } catch (e) {
+        if (!cfg.fallbackKey) throw e;
+        if (!process.env[cfg.fallbackKey]) {
+          throw new Error(`${e.message.split("\n")[0]}
+  ${cfg.repo} is under another owner than DESIGNS_TOKEN's. Add a read-only deploy key to ${cfg.repo}
+  (https://github.com/${cfg.repo}/settings/keys/new) and put its private half in the ${cfg.fallbackKey} secret.`);
+        }
+        console.log(`${slug}: DESIGNS_TOKEN cannot read ${cfg.repo}; reading it with ${cfg.fallbackKey}`);
+        r = cloneSparse(slug, cfg.repo, token, cfg.fallbackKey, sparse);
+      }
       if (!existsSync(r.dir)) { missing.push(`${slug} (${cfg.repo} has no ${SUBDIR})`); continue; }
-      out[slug] = { ...r, origin: cfg.repo, mode };
+      out[slug] = { ...r, origin: cfg.repo, mode, designsOnly: Boolean(cfg.designsOnly) };
     } else {
       const dir = join(localDir(cfg.repo), SUBDIR);
       if (!existsSync(dir)) { missing.push(`${slug} (${dir})`); continue; }
-      out[slug] = { dir, root: localDir(cfg.repo), sha: null, cached: false, origin: cfg.repo, mode };
+      out[slug] = { dir, root: localDir(cfg.repo), sha: null, cached: false, origin: cfg.repo, mode, designsOnly: Boolean(cfg.designsOnly) };
     }
   }
 
@@ -201,25 +221,19 @@ export function resolveSources() {
   return { mode, sets: out };
 }
 
-/* The design shell every set loads lived in canon-cli's `shell/`. canon-cli is
-   now canon-band, a Claude Code mod, and dropped the shell on 2026-11-15, so it
-   is read from the last public commit that has it. Public: no token. */
-const SHELL = { repo: "ritesh-firodiya/canon-band", sha: "d61d52abd693c491693690eabe930a6c73d44d9f" };
+/* The design shell every set opens in is Babul's `design-shell/`, the current
+   one of the design-sets standard (babulhq/babul standards/library/design-sets.md).
+   It comes from the same clone, at the same commit, as Babul's own set. */
+export const SHELL_FROM = "babul";
 
-/** The pinned shell, fetched once into the cache. */
-export function resolveShell() {
-  const dir = join(CACHE, "shell");
-  const stamp = join(CACHE, "shell.sha");
-  if (existsSync(join(dir, "shell", "scan.mjs")) && existsSync(stamp) && readFileSync(stamp, "utf8").trim() === SHELL.sha) {
-    return join(dir, "shell");
+/** The design shell's folder, from the resolved Babul source. Throws when it is missing. */
+export function resolveShell(sets) {
+  const source = sets[SHELL_FROM];
+  const dir = source && join(source.root, "design-shell");
+  if (!dir || !existsSync(join(dir, "scan.mjs"))) {
+    throw new Error(`no design shell at ${dir ?? `${SETS[SHELL_FROM].repo}/design-shell`}: every set opens in Babul's design-shell, so nothing can be checked or published`);
   }
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
-  gitWith(null, ["init", "--quiet"], dir);
-  gitWith(null, ["fetch", "--quiet", "--depth", "1", `https://github.com/${SHELL.repo}.git`, SHELL.sha], dir);
-  gitWith(null, ["checkout", "--quiet", "FETCH_HEAD"], dir);
-  writeFileSync(stamp, SHELL.sha + "\n");
-  return join(dir, "shell");
+  return dir;
 }
 
 /**

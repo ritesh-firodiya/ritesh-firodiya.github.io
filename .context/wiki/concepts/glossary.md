@@ -16,4 +16,4 @@ last-verified: 2026-11-10
 | Sync | `pnpm sync`: reads design sets, wikis and store art out of the product repos. |
 | Forwarding address | An old URL that sends the visitor to its new page; it is noindex and has no canonical. |
 | Withheld | A design size that failed the conformance gate; the project page lists the failed checks. |
-| canon | The former Claude Code plugin and CLI whose rules this repo follows. Its rules and knowledge became Babul's; the repo is now `ritesh-firodiya/canon-band`, a usage band, and the design shell is read from its last commit that had one. |
+| canon | The former Claude Code plugin and CLI whose rules this repo follows. Its rules and knowledge became Babul's; the repo is now `ritesh-firodiya/canon-band`, a usage band. The design shell is Babul's `design-shell/`. |

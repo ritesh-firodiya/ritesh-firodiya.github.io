@@ -10,20 +10,24 @@
  * decides where each set comes from — a sparse clone of the private repo in
  * CI, the working copy under ~/git/ritvi-apps locally.
  *
- * Each set is a Babul set (canon's design-sets standard): `design.js`,
+ * Each set is a Babul set (the design-sets standard): `design.js`,
  * `tokens.js`, `assets/`, and one folder per size. The shell reads everything
- * from the HTML at runtime, by paths relative to the set's root, so the whole
- * folder is copied with its shape intact. The shell is canon's: it is published
- * once, at /designs/_shell/, and each set's own shell.js, which points at a CDN,
- * is replaced by one written here from canon's loader, pointed there.
+ * from the HTML at runtime, by paths relative to the set's root, so those are
+ * copied with their shape intact, and nothing else in the folder is. The shell
+ * is Babul's `design-shell/`, the current one: it is published once, at
+ * /designs/_shell/, with its vendor/ copies of the libraries, and each set's
+ * own shell.js (which points at its own copy of the shell) is replaced by one
+ * written here from the shell's loader, pointed there. So every set opens in
+ * the same shell.
  *
  *  - a size that fails the publish gate (scripts/designs/conformance.mjs) is
  *    not copied; its reasons land in designs.json and the product page says so
- *  - every CDN the shell loads is named in its `boot.js` as a string. Each
- *    is vendored into public/designs/_vendor/ and the published boot.js points
- *    there: a public site should not depend on third-party hosts being up,
- *    and each would otherwise see every visitor's IP
- *  - the screens list is canon's scan of the set (`scan.mjs <set> <size> --json`):
+ *  - the shell's libraries are its own vendor/ copies. Should boot.js ever
+ *    name a CDN as a string again, it is vendored into public/designs/_vendor/
+ *    and the published boot.js points there: a public site should not depend
+ *    on third-party hosts being up, and each would otherwise see every
+ *    visitor's IP
+ *  - the screens list is the shell's scan of the set (`scan.mjs <set> <size> --json`):
  *    each page, and each `?state=` of it
  *  - /products/<slug>/designs/ forwards to the set's journey, so the address
  *    the site has always used still opens it
@@ -33,7 +37,7 @@
 import { mkdir, readFile, readdir, writeFile, rm, copyFile } from "node:fs/promises";
 import { join, dirname, relative, extname, sep } from "node:path";
 import { resolveSources, resolveShell } from "./designs/sources.mjs";
-import { checkSet } from "./designs/conformance.mjs";
+import { checkSet, SIZES } from "./designs/conformance.mjs";
 import { assertNoSecrets } from "./designs/secrets.mjs";
 import { walk } from "./designs/fs.mjs";
 
@@ -91,17 +95,23 @@ await mkdir(VENDOR, { recursive: true });
 
 const { mode, sets } = resolveSources();
 
-/* One shell, canon's, published once for every set. Without it nothing can
-   be checked or shown, so stop rather than publish broken pages. */
-const shellDir = resolveShell();
+/* One shell, Babul's design-shell, published once for every set. Without it
+   nothing can be checked or shown, so stop rather than publish broken pages.
+   Its README and its own architecture page are Babul's, not the shell's
+   runtime, and stay behind. */
+const shellDir = resolveShell(sets);
 await mkdir(SHELL_OUT, { recursive: true });
-for (const f of await readdir(shellDir).catch(() => [])) {
-  let text = await readFile(join(shellDir, f), "utf8");
-  if (f === "boot.js") text = await vendorBoot(text);
-  assertNoSecrets(text, `_shell/${f}`);
-  await writeFile(join(SHELL_OUT, f), text);
+for await (const file of walk(shellDir)) {
+  const rel = relative(shellDir, file);
+  if (rel === "README.md" || rel === "architecture.html" || !COPY_EXT.has(extname(file).toLowerCase())) continue;
+  const dest = join(SHELL_OUT, rel);
+  await mkdir(dirname(dest), { recursive: true });
+  let text = await readFile(file, "utf8");
+  if (rel === "boot.js") text = await vendorBoot(text);
+  assertNoSecrets(text, `_shell/${rel}`);
+  await writeFile(dest, text);
 }
-if (!(await readdir(SHELL_OUT)).includes("scan.mjs")) throw new Error(`no canon shell at ${shellDir} — refusing to publish`);
+if (!(await readdir(SHELL_OUT)).includes("scan.mjs")) throw new Error(`no design shell at ${shellDir} — refusing to publish`);
 const LOADER = await readFile(join(shellDir, "loader.js"), "utf8");
 
 const manifest = {};
@@ -126,6 +136,9 @@ for (const [slug, source] of Object.entries(sets)) {
     const rel = relative(src, file);
     if (rel === "shell.js") continue;
     const top = rel.split(sep)[0];
+    /* Only what the standard puts in a set: its data, its art, its sizes. Not
+       the set's own copy of the shell, nor anything else kept beside it. */
+    if (!(rel === "design.js" || rel === "tokens.js" || top === "assets" || SIZES.includes(top))) continue;
     const ext = extname(file).toLowerCase();
     if (!COPY_EXT.has(ext)) continue;
     /* A size that failed is not copied, so it cannot be reached at all. */
@@ -201,7 +214,7 @@ await writeFile(
 );
 
 console.log(`source: ${mode}${mode === "remote" ? " (private repos, default branch)" : " (~/git/ritvi-apps)"}`);
-console.log(`\ndesign-sets conformance — canon's shell from ${shellDir}`);
+console.log(`\ndesign-sets conformance (Babul's rules) — shell from ${shellDir}`);
 for (const [slug, c] of Object.entries(conformance)) {
   if (Object.keys(c.surfaces).length === 0) console.log(`  NONE  ${slug} (no size folder)`);
   for (const [size, r] of Object.entries(c.surfaces)) {

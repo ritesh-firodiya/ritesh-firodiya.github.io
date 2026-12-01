@@ -57,6 +57,7 @@
       ],
       "permissions": [],
       "screens": [],
+      "embed": "web/site/home.html",
       "legal": {
         "privacy": "https://babul.dev/privacy",
         "delete": null

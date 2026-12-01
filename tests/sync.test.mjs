@@ -37,21 +37,27 @@ test("raw HTML in a wiki is shown as text", () => {
   assert.equal(escapeHtml('Viewing as <name> "x" & y'), "Viewing as &lt;name&gt; &quot;x&quot; &amp; y");
 });
 
+const LIBS = ["tailwind-browser-4.3.5.js", "lucide-0.544.0.min.js", "react-18.3.1.min.js", "react-dom-18.3.1.min.js", "reactflow-11.11.4.js", "reactflow-11.11.4.css"];
+
 /** A minimal Babul set on disk, and a shell whose scan.mjs reports what it can see of the environment. */
-function fakeSet({ boot = '"https://cdn.tailwindcss.com/3.4.17"; "https://unpkg.com/lucide@0.544.0/x.js"' } = {}) {
+function fakeSet({ libs = LIBS, tokens = {}, page = "<html></html>" } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "set-"));
   const shell = mkdtempSync(join(tmpdir(), "shell-"));
   for (const d of ["assets", "web"]) mkdirSync(join(dir, d));
+  mkdirSync(join(shell, "vendor"));
   writeFileSync(join(dir, "design.js"), "(window.BABUL ||= {}).product = {};");
-  writeFileSync(join(dir, "tokens.js"), "(window.BABUL ||= {}).tokens = {};");
-  writeFileSync(join(dir, "web", "index.html"), "<html></html>");
-  writeFileSync(join(shell, "boot.js"), boot);
+  writeFileSync(join(dir, "tokens.js"), `(window.BABUL ||= {}).tokens = ${JSON.stringify(tokens)};`);
+  writeFileSync(join(dir, "web", "index.html"), page);
+  for (const l of libs) writeFileSync(join(shell, "vendor", l), "");
+  writeFileSync(join(shell, "boot.js"), libs.map((l) => `shell + "vendor/${l}";`).join("\n"));
   writeFileSync(
     join(shell, "scan.mjs"),
-    'console.log(JSON.stringify({ errors: [], components: [], pages: [{ id: "a/b", name: process.env.DESIGNS_TOKEN ?? "none", states: [] }] }));',
+    'console.log(JSON.stringify({ errors: [], components: [], links: [], pages: [{ id: "a/b", name: process.env.DESIGNS_TOKEN ?? "none", states: [] }] }));',
   );
   return { dir, shell, done: () => [dir, shell].forEach((d) => rmSync(d, { recursive: true, force: true })) };
 }
+
+const failed = (sizes, id) => sizes.web.checks.find((c) => c.id === id && !c.ok);
 
 test("a set's scan runs without the build's secrets", async () => {
   const set = fakeSet();
@@ -66,22 +72,38 @@ test("a set's scan runs without the build's secrets", async () => {
   }
 });
 
-test("a set's own shell.js is not the gate's concern: canon's shell is published once and each set's loader is written for it", async () => {
-  const set = fakeSet();
+test("a shell that does not load a pinned local library fails the gate", async () => {
+  const set = fakeSet({ libs: LIBS.filter((l) => !l.startsWith("lucide")) });
   try {
     const { sizes } = await checkSet(set.dir, set.shell);
-    assert.equal(sizes.web.pass, true, JSON.stringify(sizes.web.checks));
-    assert.ok(!sizes.web.checks.some((c) => c.id === "shell"));
+    assert.match(failed(sizes, "pinned-libs").detail, /lucide-0\.544\.0/);
   } finally {
     set.done();
   }
 });
 
-test("an unpinned CDN fails the gate", async () => {
-  const set = fakeSet({ boot: '"https://cdn.tailwindcss.com/3.4.17"; "https://unpkg.com/lucide@latest/x.js"' });
+test("Babul's rules hold for every set: text roles under 4.5:1 fail", async () => {
+  const c = (v) => ({ $type: "color", $value: v });
+  const set = fakeSet({ tokens: { color: { warn: c("#f5b800"), surface: c("#ffffff") } } });
+  try {
+    const { sizes, models } = await checkSet(set.dir, set.shell);
+    assert.match(failed(sizes, "contrast").detail, /warn on surface/);
+    assert.equal(models.web, undefined);
+  } finally {
+    set.done();
+  }
+});
+
+test("Babul's rules hold for every set: palette utilities, banned craft and dead links fail", async () => {
+  const set = fakeSet({
+    tokens: { color: { palette: { plum: {} } } },
+    page: '<div class="bg-plum-500 transition-all"></div><a href="nowhere.html">x</a>',
+  });
   try {
     const { sizes } = await checkSet(set.dir, set.shell);
-    assert.match(sizes.web.checks.find((c) => c.id === "pinned-cdns").detail, /lucide/);
+    assert.match(failed(sizes, "roles").detail, /bg-plum-500/);
+    assert.match(failed(sizes, "craft").detail, /transition-all/);
+    assert.match(failed(sizes, "links").detail, /nowhere\.html/);
   } finally {
     set.done();
   }

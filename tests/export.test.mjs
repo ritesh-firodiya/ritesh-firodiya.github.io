@@ -67,9 +67,9 @@ const forwardOf = (html) => html.match(/<meta http-equiv="refresh" content="0; u
 const FORWARDS = {
   "/work/": "/#work", "/products/": "/#work", "/process/": "/#work", "/design/gallery/": "/#work",
   "/about/": "/resume/", "/contact/": "/resume/", "/hire/": "/resume/",
-  "/work/chitragupt/": "/products/chitragupt/",
+  "/work/chitragupt/": "/#work",
   "/products/dwarseva-property/": "/products/seedha-ghar/",
-  "/products/dwarseva-societies/": "/products/dwarseva/",
+  "/products/dwarseva-societies/": "/#work",
   "/products/trunk/": "/products/babul/",
 };
 

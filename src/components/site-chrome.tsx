@@ -3,7 +3,6 @@ import { Mail } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { profile } from "@/lib/profile";
 import { gmailCompose } from "@/lib/mail";
-import { CANON_REPO } from "@/lib/canon";
 
 export type NavKey = "work";
 
@@ -51,7 +50,7 @@ export function SiteFooter() {
           <a href={`https://linkedin.com/in/${profile.linkedin}`}>LinkedIn</a>
           <a href={`https://github.com/${profile.github}`}>GitHub</a>
           <a href="https://x.com/dev_riteshf">X</a>
-          <a href={CANON_REPO}>canon-cli on GitHub</a>
+          <a href="https://github.com/ritesh-firodiya/canon-band">canon-band on GitHub</a>
           <Link href="/resume/">Résumé</Link>
         </span>
         <span className="flex gap-5 text-ink-3 sm:ml-auto">

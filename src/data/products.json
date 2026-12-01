@@ -3,6 +3,67 @@
   "verifiedOn": "2026-12-01",
   "products": [
     {
+      "slug": "babul",
+      "name": "Babul",
+      "stageLabel": "Live on Mac",
+      "fullName": "Babul",
+      "tagline": "Make your whole company AI first.",
+      "blurb": "A Mac app that runs a company's work with its own Claude Code. It learns the company from its GitHub repos into a folder the AI reads, and every change waits for a person's Keep or Undo.",
+      "sourceOfTruth": "babulhq/babul",
+      "kind": "platform",
+      "model": "subscription",
+      "price": "$49/mo",
+      "priceNote": "15 days free, then monthly",
+      "modelDetail": "15 days free, then a monthly subscription for one person, with more seats per department at extra cost.",
+      "ads": "None",
+      "adSurfaces": [],
+      "offline": "No. It syncs the company's knowledge from Babul's server",
+      "analytics": null,
+      "version": "0.2.39",
+      "notBuilt": false,
+      "platforms": {
+        "mac": {
+          "state": "live",
+          "label": "Install for Mac",
+          "url": "https://babul.dev/install",
+          "note": "Apple silicon, macOS Ventura or later. brew install --cask babulhq/tap/babul-app"
+        }
+      },
+      "stack": [
+        "Tauri 2",
+        "Rust",
+        "React",
+        "TypeScript",
+        "Hono",
+        "Drizzle",
+        "Postgres"
+      ],
+      "features": [
+        {
+          "icon": "check",
+          "title": "Learns your company",
+          "body": "From your GitHub repos and public pages, kept in a folder your AI reads."
+        },
+        {
+          "icon": "check",
+          "title": "Work is a task",
+          "body": "A chat with your own Claude Code. Every change shows Keep or Undo."
+        },
+        {
+          "icon": "check",
+          "title": "Departments to start from",
+          "body": "Each starts with its own skills, which you run, change and check."
+        }
+      ],
+      "permissions": [],
+      "screens": [],
+      "legal": {
+        "privacy": "https://babul.dev/privacy",
+        "delete": null
+      },
+      "repo": null
+    },
+    {
       "slug": "askcal",
       "name": "AskCal",
       "stageLabel": "Live on both stores",
@@ -107,179 +168,6 @@
       },
       "kind": "app",
       "repo": null
-    },
-    {
-      "slug": "babul",
-      "name": "Babul",
-      "stageLabel": "Live",
-      "embed": "web/marketing/landing.html",
-      "fullName": "Babul",
-      "tagline": "Your design and your product, always in sync.",
-      "blurb": "Version control for design. Capture what you shipped from a URL or screenshots, or start blank; change it on a branch; verify it against the live product; merge when it ships. Every merge makes a version of main, and AI, a CLI and an MCP server take the design into code.",
-      "sourceOfTruth": "products/babul",
-      "kind": "platform",
-      "model": "subscription",
-      "price": null,
-      "priceNote": null,
-      "modelDetail": "A free month with no card, then a subscription per editor; viewers are free.",
-      "ads": "None",
-      "adSurfaces": [],
-      "offline": "No — it is a web product",
-      "analytics": null,
-      "version": null,
-      "notBuilt": false,
-      "platforms": {
-        "web": {
-          "state": "live",
-          "label": "Open babul.dev",
-          "url": "https://babul.dev",
-          "note": "The app behind it is still being rebuilt to the new design"
-        }
-      },
-      "stack": [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Turborepo",
-        "Prisma",
-        "Postgres",
-        "Playwright"
-      ],
-      "features": [
-        {
-          "icon": "check",
-          "title": "Capture what you shipped",
-          "body": "From a live URL, from screenshots, or blank — pages, components and styles."
-        },
-        {
-          "icon": "check",
-          "title": "Branches and versions",
-          "body": "Every change is a commit on a branch; a merge makes a version of main."
-        },
-        {
-          "icon": "check",
-          "title": "Verify against the live product",
-          "body": "A match score per page shows what really shipped."
-        }
-      ],
-      "permissions": [],
-      "screens": [],
-      "legal": {
-        "privacy": "https://babul.dev/privacy",
-        "delete": null
-      },
-      "repo": null
-    },
-    {
-      "slug": "chitragupt",
-      "name": "Chitragupt",
-      "stageLabel": "Live",
-      "shots": [
-        "02-tax",
-        "01-home",
-        "03-expenses"
-      ],
-      "fullName": "Chitragupt — Household tax review",
-      "tagline": "Household tax review for salaried Indian filers.",
-      "blurb": "Upload Form 16, AIS, 26AS and bank statements. It pulls out the numbers, picks the right ITR form, compares old against new regime, and hands you a CA-ready PDF.",
-      "sourceOfTruth": "apps/chitragupt",
-      "model": "per-period",
-      "price": "₹249 / ₹499 / ₹799",
-      "priceNote": "per assessment year, three tiers",
-      "modelDetail": "One payment per assessment year, and nothing auto-renews — the site's own words are “one plan per AY, no subscription”. There is a free tier that is not time-limited: uploading and storing documents is free, and past-AY reviews stay free. You pay when you want the answers. Paid tiers are refundable within 14 days if you have not exported.",
-      "tiers": [
-        {
-          "label": "Free",
-          "amount": "₹0",
-          "unit": " forever",
-          "note": "Upload and store 200MB. Documents parse when you upgrade. Past-AY reviews always free."
-        },
-        {
-          "label": "Self",
-          "amount": "₹249",
-          "unit": "/AY",
-          "note": "Right ITR form picked for you. Old vs new regime compared. Expense and Portfolio review, 1-click CA handoff PDF."
-        },
-        {
-          "label": "AI Self",
-          "amount": "₹499",
-          "unit": "/AY",
-          "note": "Everything in Self, plus 5 questions a day on your own documents. Every answer cites its source."
-        },
-        {
-          "label": "Pro Family",
-          "amount": "₹799",
-          "unit": "/AY",
-          "note": "Everything in AI Self, for up to 6 PANs in one household. The AI quota is shared across the family."
-        }
-      ],
-      "ads": "None",
-      "adSurfaces": [],
-      "offline": "No — it is a web app",
-      "analytics": "PostHog + Sentry",
-      "analyticsNote": "The only product of mine that carries analytics. It asks before anything is collected.",
-      "version": null,
-      "platforms": {
-        "web": {
-          "state": "live",
-          "label": "Open chitragupt.ai",
-          "url": "https://chitragupt.ai",
-          "note": ""
-        },
-        "android": {
-          "state": "none",
-          "label": "Draft on Google Play",
-          "url": null,
-          "note": "A draft in the Play Console, on internal testing only (0.1.3)"
-        },
-        "ios": {
-          "state": "none",
-          "label": "No iOS app",
-          "url": null,
-          "note": "Android only"
-        }
-      },
-      "stack": [
-        "Next.js",
-        "Cloud Run",
-        "Firebase Functions",
-        "Firestore",
-        "Zod",
-        "Turborepo"
-      ],
-      "features": [
-        {
-          "icon": "inbox",
-          "title": "Four pillars, one ledger",
-          "body": "Inbox keeps the documents; Tax, Expense and Portfolio turn them into answers. Same data, four lenses."
-        },
-        {
-          "icon": "upload",
-          "title": "Parses what you upload",
-          "body": "Form 16, AIS, 26AS and bank statements go in as files, not as retyped numbers."
-        },
-        {
-          "icon": "columns-2",
-          "title": "Both regimes, side by side",
-          "body": "With the right ITR form picked for you and the delta stated in rupees."
-        },
-        {
-          "icon": "file-text",
-          "title": "CA-ready handoff",
-          "body": "A one-click PDF, or a verified CA from the marketplace if you would rather hand it over."
-        }
-      ],
-      "permissions": [],
-      "screens": [],
-      "legal": {
-        "privacy": "https://chitragupt.ai/legal/privacy",
-        "delete": "/legal/chitragupt/delete-account.html",
-        "privacyNote": "The policy lives on chitragupt.ai, where it is a real page of the product rather than a copy."
-      },
-      "kind": "app",
-      "repo": null,
-      "embed": "web/home/home.html",
-      "embedMobile": "mobile/home/home.html"
     },
     {
       "slug": "imposter",
@@ -458,118 +346,6 @@
       "repo": null
     },
     {
-      "slug": "aakalan",
-      "name": "Aakalan",
-      "stageLabel": "Public iOS beta",
-      "shots": [
-        "01-balances",
-        "05-spending",
-        "06-person"
-      ],
-      "fullName": "Aakalan — Split expenses",
-      "tagline": "Your expenses and everyone else's, on one ledger.",
-      "blurb": "Split with friends and flatmates, and settle over UPI without leaving the app.",
-      "sourceOfTruth": "apps/aakalan",
-      "model": "subscription",
-      "price": "₹99/mo · ₹749/yr",
-      "priceNote": "renews until cancelled",
-      "modelDetail": "It charges again every month or every year until you cancel. Cancelling happens in your Google Play or App Store account rather than in the app — we cannot cancel it for you — and access runs to the end of the period you already paid for. There is a free tier and it is not time-limited.",
-      "tiers": [
-        {
-          "label": "Monthly",
-          "amount": "₹99",
-          "unit": "/month",
-          "note": "Charged every month until cancelled."
-        },
-        {
-          "label": "Annual",
-          "amount": "₹749",
-          "unit": "/year",
-          "note": "Charged every year until cancelled. Works out to ₹62 a month."
-        }
-      ],
-      "ads": "None",
-      "adSurfaces": [],
-      "offline": "Partly — it syncs a ledger",
-      "analytics": "None",
-      "version": "1.0.20",
-      "platforms": {
-        "web": {
-          "state": "none",
-          "label": "No web app",
-          "url": null,
-          "note": "Mobile only — nothing to open in a browser"
-        },
-        "android": {
-          "state": "closed",
-          "label": "Closed testing only",
-          "url": null,
-          "note": "Play Console declarations pending; alpha is the ceiling",
-          "testUrl": "https://play.google.com/apps/testing/com.riteshf.aakalan",
-          "groupUrl": "https://groups.google.com/g/aakalan-testers/about"
-        },
-        "ios": {
-          "state": "beta",
-          "label": "Join the TestFlight",
-          "url": "https://testflight.apple.com/join/S45tHrsf",
-          "note": ""
-        }
-      },
-      "stack": [
-        "Expo",
-        "React Native",
-        "Firestore",
-        "RevenueCat"
-      ],
-      "features": [
-        {
-          "icon": "wallet",
-          "title": "One ledger, not two apps",
-          "body": "Track your own spending and shared spending in the same place, instead of two apps that disagree."
-        },
-        {
-          "icon": "users",
-          "title": "Split anything",
-          "body": "With friends, flatmates or colleagues, in whatever proportion you agreed on."
-        },
-        {
-          "icon": "indian-rupee",
-          "title": "Settle over UPI",
-          "body": "Settlement is immediate — no confirmation step the other person has to remember."
-        }
-      ],
-      "permissions": [
-        {
-          "name": "Contacts",
-          "why": "Only to pick who you are splitting with. Read-only — writing to contacts is blocked outright."
-        },
-        {
-          "name": "Camera & photos",
-          "why": "Attaching a receipt to an expense. Optional."
-        },
-        {
-          "name": "Network",
-          "why": "A shared ledger has to sync. Your data lives in Firestore in the Mumbai region."
-        },
-        {
-          "name": "Analytics",
-          "why": "None. There is no analytics SDK in this app.",
-          "absent": true
-        }
-      ],
-      "screens": [
-        "Ledger",
-        "Split & settle",
-        "Paywall, both prices visible"
-      ],
-      "legal": {
-        "privacy": "/legal/aakalan/privacy-policy.html",
-        "delete": "/legal/aakalan/delete-account.html"
-      },
-      "kind": "app",
-      "repo": null
-    },
-    {
       "slug": "tic-tac-toe",
       "name": "Tic Tac Toe",
       "stageLabel": "Live on both stores",
@@ -580,7 +356,7 @@
       "model": "free-ads",
       "price": "Nothing",
       "priceNote": "no in-app purchases at all",
-      "modelDetail": "Free to install with nothing to buy. It is paid for by a banner at the bottom of the board and a full-screen ad when a game ends — which means it needs a network, and the ad network receives an advertising identifier from your device. There is no ad-free tier. If that trade is not one you want, Chess is the only other app of mine with ads.",
+      "modelDetail": "Free to install with nothing to buy. It is paid for by a banner at the bottom of the board and a full-screen ad when a game ends — which means it needs a network, and the ad network receives an advertising identifier from your device. There is no ad-free tier.",
       "ads": "Banner + interstitial",
       "adSurfaces": [
         {
@@ -726,225 +502,13 @@
       "repo": null
     },
     {
-      "slug": "chess",
-      "name": "Chess",
-      "stageLabel": "In App Store review",
-      "fullName": "Chess — 2 Player & Computer",
-      "tagline": "The whole game, on one phone.",
-      "blurb": "Two players passing one device, or a computer opponent at three levels. Every rule is in: castling, en passant, promotion and the draws.",
-      "sourceOfTruth": "apps/chess",
-      "model": "free-ads",
-      "price": "Nothing",
-      "priceNote": "no in-app purchases at all",
-      "modelDetail": "Free to install with nothing to buy. It is paid for by a banner and a full-screen ad between games, so the ad network receives an advertising identifier from your device. The app asks for non-personalised ads only. There is no ad-free tier.",
-      "ads": "Banner + interstitial",
-      "adSurfaces": [
-        {
-          "kind": "Banner",
-          "where": "On the home and game screens"
-        },
-        {
-          "kind": "Interstitial",
-          "where": "Full screen, between games"
-        },
-        {
-          "kind": "Rewarded",
-          "where": "None — not used",
-          "absent": true
-        }
-      ],
-      "offline": "Plays offline — only the ads need a network",
-      "analytics": "None of its own — AdMob measurement only",
-      "version": "2.0.0",
-      "unreleasedNote": "Version 2.0.0 is in App Store review, and anyone can try it now on the public TestFlight. The closed Play track anyone can join still serves 1.0.0.",
-      "platforms": {
-        "web": {
-          "state": "none",
-          "label": "No web app",
-          "url": null,
-          "note": "Mobile only — nothing to open in a browser"
-        },
-        "android": {
-          "state": "closed",
-          "label": "Closed testing only",
-          "url": null,
-          "note": "On the closed track, which still serves 1.0.0; 2.0.0 is on internal testing. The production track has never had a release",
-          "testUrl": "https://play.google.com/apps/testing/com.riteshf.chess",
-          "groupUrl": "https://groups.google.com/g/ritvi-chess-testers/about"
-        },
-        "ios": {
-          "state": "closed",
-          "label": "Waiting for App Store review",
-          "url": null,
-          "note": "Submitted for review; the public TestFlight serves 2.0.0 until it passes",
-          "testUrl": "https://testflight.apple.com/join/XjytTyb1"
-        }
-      },
-      "stack": [
-        "Expo",
-        "React Native",
-        "UniWind",
-        "Zustand",
-        "MMKV"
-      ],
-      "features": [
-        {
-          "icon": "users",
-          "title": "Two players on one phone",
-          "body": "Pass and play. No accounts, no lobby, no second device."
-        },
-        {
-          "icon": "cpu",
-          "title": "Three computer levels",
-          "body": "Easy moves at random, Medium mixes in real moves, Hard searches two to three moves ahead."
-        },
-        {
-          "icon": "scale",
-          "title": "The full rules",
-          "body": "Castling, en passant, promotion, check and checkmate, stalemate and the fifty-move draw."
-        }
-      ],
-      "permissions": [
-        {
-          "name": "Network",
-          "why": "Only to fetch ads. The game itself needs none."
-        },
-        {
-          "name": "Not requested",
-          "why": "No camera, microphone, contacts, location or storage.",
-          "absent": true
-        }
-      ],
-      "screens": [],
-      "legal": {
-        "privacy": "/legal/chess/privacy-policy.html",
-        "delete": null
-      },
-      "kind": "app",
-      "repo": null,
-      "shots": [
-        "01-board",
-        "02-setup",
-        "05-checkmate"
-      ]
-    },
-    {
-      "slug": "scrvio",
-      "name": "Scrvio",
-      "stageLabel": "Live",
-      "embed": "web/home/home.html",
-      "fullName": "Scrvio",
-      "tagline": "Privacy-first browser screen recorder.",
-      "blurb": "Record screen, camera and audio from the browser with no install and no sign-up, then keep the recordings in your own S3 bucket rather than a vendor's cloud.",
-      "sourceOfTruth": "ventures/scrvio",
-      "kind": "platform",
-      "model": "subscription",
-      "price": "Not priced yet",
-      "priceNote": "per-seat, planned",
-      "modelDetail": "Planned as per-seat billing through Polar. Nothing is charged yet.",
-      "ads": "None",
-      "adSurfaces": [],
-      "offline": "No — it is a web product",
-      "analytics": null,
-      "version": null,
-      "notBuilt": false,
-      "platforms": {
-        "web": {
-          "state": "live",
-          "label": "Open scrvio.com",
-          "url": "https://scrvio.com",
-          "note": "Sign-up is open. Paid plans are not on sale yet"
-        }
-      },
-      "stack": [
-        "NestJS",
-        "Next.js",
-        "PostgreSQL",
-        "Prisma",
-        "Stripe",
-        "S3"
-      ],
-      "features": [
-        {
-          "icon": "check",
-          "title": "Your bucket, not ours",
-          "body": "Recordings land in your own S3, which is the whole point."
-        },
-        {
-          "icon": "check",
-          "title": "No install, no sign-up",
-          "body": "It records from the browser."
-        }
-      ],
-      "permissions": [],
-      "screens": [],
-      "legal": {
-        "privacy": "https://scrvio.com/privacy-policy",
-        "delete": null
-      },
-      "repo": null
-    },
-    {
-      "slug": "dwarseva",
-      "name": "DwarSeva",
-      "stageLabel": "In build",
-      "embed": "web/home/home.html",
-      "embedMobile": "mobile/visitors/guard-visitors.html",
-      "fullName": "DwarSeva",
-      "tagline": "Approval and society management.",
-      "blurb": "Visitor check-ins, community events, service requests, payments and staff attendance in one modular system. Backend, web admin and mobile share a single monorepo.",
-      "sourceOfTruth": "ventures/dwarseva",
-      "kind": "platform",
-      "model": "undecided",
-      "price": null,
-      "priceNote": null,
-      "modelDetail": "Sold to societies rather than to individuals, so there is no consumer price.",
-      "ads": "None",
-      "adSurfaces": [],
-      "offline": "No — it is a web product",
-      "analytics": null,
-      "version": null,
-      "notBuilt": false,
-      "platforms": {
-        "web": {
-          "state": "none",
-          "label": "Not answering",
-          "url": null,
-          "note": "dwarseva.com is not answering today; hosting is being moved"
-        }
-      },
-      "stack": [
-        "NestJS",
-        "Next.js",
-        "GraphQL",
-        "Prisma",
-        "PostgreSQL",
-        "Docker"
-      ],
-      "features": [
-        {
-          "icon": "check",
-          "title": "Visitors, events, dues, staff",
-          "body": "The four things a society actually runs on, in one system."
-        }
-      ],
-      "permissions": [],
-      "screens": [],
-      "legal": {
-        "privacy": "https://dwarseva.com/privacy",
-        "delete": null,
-        "privacyNote": "The policy is a page of the product's own website, which is not answering until its hosting is moved."
-      },
-      "repo": null
-    },
-    {
       "slug": "reel",
       "name": "Reel",
       "stageLabel": "In build",
       "fullName": "Reel",
       "tagline": "A script in, a video out.",
       "blurb": "A video maker. Write a script as Markdown in a product's repo, and it renders a marketing or demo video there, with a voice, music and screens. The product keeps the script and the video; Reel holds only the engine.",
-      "sourceOfTruth": "products/reel",
+      "sourceOfTruth": "babulhq/reel",
       "kind": "platform",
       "model": "undecided",
       "price": null,
@@ -960,6 +524,7 @@
       "stack": [
         "TypeScript",
         "Remotion",
+        "Playwright",
         "Piper",
         "ffmpeg"
       ],
@@ -1041,60 +606,6 @@
       "repo": null
     },
     {
-      "slug": "plan-kid",
-      "name": "Plan-Kid",
-      "stageLabel": "In design",
-      "embed": "mobile/home/home.html",
-      "fullName": "Plan-Kid — Parenthood journey",
-      "tagline": "A Parenthood journey app for couples.",
-      "blurb": "From the pre-decision stage through to parenting.",
-      "sourceOfTruth": "apps/plan-kid",
-      "model": "subscription",
-      "price": "₹2,499/yr",
-      "priceNote": "planned, not charged yet",
-      "modelDetail": "Planned as an annual subscription. Nothing is charged today because nothing is built.",
-      "ads": "None — ruled out by design",
-      "adSurfaces": [],
-      "offline": null,
-      "analytics": null,
-      "version": null,
-      "notBuilt": true,
-      "platforms": {
-        "web": {
-          "state": "none",
-          "label": "No web app",
-          "url": null,
-          "note": "In design — no web surface planned"
-        },
-        "android": {
-          "state": "none",
-          "label": "In design",
-          "url": null,
-          "note": "No application code exists yet"
-        },
-        "ios": {
-          "state": "none",
-          "label": "In design",
-          "url": null,
-          "note": "No application code exists yet"
-        }
-      },
-      "stack": [
-        "Expo",
-        "React Native",
-        "Firebase"
-      ],
-      "features": [],
-      "permissions": [],
-      "screens": [],
-      "legal": {
-        "privacy": null,
-        "delete": null
-      },
-      "kind": "app",
-      "repo": null
-    },
-    {
       "slug": "cooking",
       "name": "Hamburg",
       "stageLabel": "In design",
@@ -1134,6 +645,29 @@
       },
       "kind": "app",
       "repo": null
+    }
+  ],
+  "archived": [
+    {
+      "name": "Aakalan",
+      "legal": {
+        "privacy": "/legal/aakalan/privacy-policy.html",
+        "delete": "/legal/aakalan/delete-account.html"
+      }
+    },
+    {
+      "name": "Chess",
+      "legal": {
+        "privacy": "/legal/chess/privacy-policy.html",
+        "delete": null
+      }
+    },
+    {
+      "name": "Chitragupt",
+      "legal": {
+        "privacy": "https://chitragupt.ai/legal/privacy",
+        "delete": "/legal/chitragupt/delete-account.html"
+      }
     }
   ]
 }

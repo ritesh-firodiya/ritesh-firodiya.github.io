@@ -62,6 +62,7 @@ export const productSchema = z.strictObject({
     web: platformSchema.optional(),
     ios: platformSchema.optional(),
     android: platformSchema.optional(),
+    mac: platformSchema.optional(),
   }),
   stack: z.array(z.string()),
   features: z.array(z.strictObject({ icon: z.string(), title: z.string(), body: z.string() })),
@@ -79,6 +80,11 @@ export const productsFileSchema = z.strictObject({
   /** The day a person last checked every fact against the stores. */
   verifiedOn: z.iso.date(),
   products: z.array(productSchema).min(1),
+  /** Archived apps: not products any more, but a store listing or a shipped
+   *  build may still link their legal documents, so /legal keeps them. */
+  archived: z.array(
+    z.strictObject({ name: z.string().min(1), legal: z.strictObject({ privacy: z.string().nullable(), delete: z.string().nullable() }) }),
+  ),
 });
 
 export const experienceSchema = z.strictObject({

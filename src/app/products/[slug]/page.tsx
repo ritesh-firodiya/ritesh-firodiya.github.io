@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Apple, ArrowLeft, Ban, ExternalLink, FlaskConical, Mail, Monitor, Play, Users, type LucideIcon } from "lucide-react";
+import { Apple, ArrowLeft, Ban, ExternalLink, FlaskConical, Laptop, Mail, Monitor, Play, Users, type LucideIcon } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { StatePill, SurfaceTags } from "@/components/ui";
 import { ProductPicture } from "@/components/picture";
@@ -10,7 +10,6 @@ import { products, bySlug, mediaFor, galleriesFor, screensFor, withheldFor, type
 import { studyBySlug } from "@/lib/case-studies";
 import { wikiOf, wikiHref } from "@/lib/wiki";
 import { architectureHref, architectureOf } from "@/lib/architecture";
-import { canonFor, CANON_REPO } from "@/lib/canon";
 import { stagesFor } from "@/lib/stages";
 import { HowItShips } from "@/components/how-it-ships";
 
@@ -34,6 +33,7 @@ const PLATFORM: Record<PlatformKey, { name: string; Icon: LucideIcon }> = {
   web: { name: "Web", Icon: Monitor },
   ios: { name: "iOS", Icon: Apple },
   android: { name: "Android", Icon: Play },
+  mac: { name: "Mac", Icon: Laptop },
 };
 
 /**
@@ -153,7 +153,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       ? [{ h: "What it does", list: p.features.map((f) => ({ t: f.title, b: f.body })) }]
       : [];
 
-  const canon = canonFor(p.slug);
   const stages = stagesFor(p.slug);
 
   return (
@@ -238,18 +237,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </dd>
             </div>
           )}
-          <div className="p-3">
-            <dt className="text-xs text-ink-3">Checked by canon</dt>
-            <dd className="mt-0.5">
-              {canon ? (
-                <a href={CANON_REPO} className="text-link">
-                  {canon.modules.length} modules{canon.version ? ` · canon ${canon.version}` : ""}
-                </a>
-              ) : (
-                <span className="text-ink-3">Not on canon yet</span>
-              )}
-            </dd>
-          </div>
           <div className="p-3">
             <dt className="text-xs text-ink-3">Privacy</dt>
             <dd className="mt-0.5">

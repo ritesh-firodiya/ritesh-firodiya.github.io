@@ -5,8 +5,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { Chips } from "@/components/ui";
 import { profile } from "@/lib/profile";
 import { gmailCompose } from "@/lib/mail";
-import { products, stageCounts } from "@/lib/products";
-import { canonFor, CANON_REPO } from "@/lib/canon";
+import { bySlug, products, stageCounts } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Résumé",
@@ -18,6 +17,7 @@ export const metadata: Metadata = {
    filing an application downloads the file. */
 export default function ResumePage() {
   const school = profile.education[0];
+  const babul = bySlug("babul");
   return (
     <>
       <SiteHeader />
@@ -48,21 +48,20 @@ export default function ResumePage() {
         <p className="mt-4 max-w-[90ch] text-body text-ink-2">{profile.summary}</p>
 
         <section className="no-print mt-5 grid gap-3 md:grid-cols-2" aria-label="Own work">
-          <a href={CANON_REPO} className="glass glow p-4">
-            <p className="eyebrow">Open source · 2026</p>
-            <h2 className="mt-1 text-body font-bold">
-              canon-cli <span className="font-semibold text-brand-500">· Claude Code plugin + CLI</span>
-            </h2>
-            <p className="mt-1 text-base text-ink-2">
-              A band above the Claude Code prompt for usage and prompt cache. Opt-in features keep domain knowledge and AI rules local and enforced across {products.filter((p) => canonFor(p.slug)).length} product repos, so the AI
-              checks claims against facts and work ships faster.
-            </p>
-            <p className="mt-2 flex flex-wrap gap-1.5">
-              {["TypeScript", "Node.js", "Claude Code", "dependency-cruiser"].map((x) => (
-                <span key={x} className="chip">{x}</span>
-              ))}
-            </p>
-          </a>
+          {babul && (
+            <Link href={`/products/${babul.slug}/`} className="glass glow p-4">
+              <p className="eyebrow">Star project</p>
+              <h2 className="mt-1 text-body font-bold">
+                {babul.name} <span className="font-semibold text-brand-500">· {babul.tagline}</span>
+              </h2>
+              <p className="mt-1 text-base text-ink-2">{babul.blurb}</p>
+              <p className="mt-2 flex flex-wrap gap-1.5">
+                {babul.stack.slice(0, 4).map((x) => (
+                  <span key={x} className="chip">{x}</span>
+                ))}
+              </p>
+            </Link>
+          )}
           <Link href="/#work" className="glass p-4">
             <p className="eyebrow">Hobby side projects</p>
             <h2 className="mt-1 text-body font-bold">{products.length} products, idea to store</h2>

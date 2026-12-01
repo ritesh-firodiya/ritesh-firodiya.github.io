@@ -30,23 +30,14 @@ import { homedir } from "node:os";
 export const SETS = {
   imposter: { repo: "ritvi-apps/imposter" },
   charades: { repo: "ritvi-apps/charades" },
-  aakalan: { repo: "ritvi-apps/aakalan" },
   askcal: { repo: "ritvi-apps/askcal" },
   "tic-tac-toe": { repo: "ritvi-apps/tic-tac-toe" },
-  "plan-kid": { repo: "ritvi-apps/plan-kid" },
   "seedha-ghar": { repo: "ritvi-apps/seedha-ghar" },
-  chitragupt: { repo: "ritvi-apps/chitragupt" },
-  chess: { repo: "ritvi-apps/chess" },
   "learning-platform": { repo: "ritvi-apps/learning-platform" },
   /* Public repo: any token, or none, can read it. */
   cooking: { repo: "ritvi-apps/cooking" },
-  /* These three moved into ritvi-apps on 2026-10-04 and kept the read-only
-     deploy keys they had under their old owners. DESIGNS_TOKEN is scoped to
-     named repos and does not list them, so the key is still how each is read.
-     The org setting "deploy keys" must stay enabled for this to work. */
-  scrvio: { repo: "ritvi-apps/scrvio", key: "DEPLOY_KEY_SCRVIO" },
-  babul: { repo: "ritvi-apps/babul", key: "DEPLOY_KEY_BABUL" },
-  dwarseva: { repo: "ritvi-apps/dwarseva", key: "DEPLOY_KEY_DWARSEVA" },
+  /* Babul is proprietary and its repo private: none of its designs are
+     published here. Archived repos are not products and are not read. */
 };
 
 const SUBDIR = ".context/designs";
@@ -210,20 +201,24 @@ export function resolveSources() {
   return { mode, sets: out };
 }
 
-/* canon-cli is public: its shell is read without a token. */
-const CANON_CLI = { repo: "ritesh-firodiya/canon-cli" };
+/* The design shell every set loads lived in canon-cli's `shell/`. canon-cli is
+   now canon-band, a Claude Code mod, and dropped the shell on 2026-11-15, so it
+   is read from the last public commit that has it. Public: no token. */
+const SHELL = { repo: "ritesh-firodiya/canon-band", sha: "d61d52abd693c491693690eabe930a6c73d44d9f" };
 
-/**
- * The design shell every set loads, which lives in canon-cli: the working copy
- * locally, a sparse clone of the default branch in CI.
- */
-export function resolveShell(mode) {
-  if (mode === "local") return join(localDir(CANON_CLI.repo), "shell");
-  const dir = join(CACHE, "canon-cli");
+/** The pinned shell, fetched once into the cache. */
+export function resolveShell() {
+  const dir = join(CACHE, "shell");
+  const stamp = join(CACHE, "shell.sha");
+  if (existsSync(join(dir, "shell", "scan.mjs")) && existsSync(stamp) && readFileSync(stamp, "utf8").trim() === SHELL.sha) {
+    return join(dir, "shell");
+  }
   rmSync(dir, { recursive: true, force: true });
-  mkdirSync(CACHE, { recursive: true });
-  gitWith(null, ["clone", "--depth", "1", "--filter=blob:none", "--sparse", "--quiet", `https://github.com/${CANON_CLI.repo}.git`, dir]);
-  gitWith(null, ["sparse-checkout", "set", "shell"], dir);
+  mkdirSync(dir, { recursive: true });
+  gitWith(null, ["init", "--quiet"], dir);
+  gitWith(null, ["fetch", "--quiet", "--depth", "1", `https://github.com/${SHELL.repo}.git`, SHELL.sha], dir);
+  gitWith(null, ["checkout", "--quiet", "FETCH_HEAD"], dir);
+  writeFileSync(stamp, SHELL.sha + "\n");
   return join(dir, "shell");
 }
 

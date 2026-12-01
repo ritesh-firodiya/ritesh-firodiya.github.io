@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return p ? { title: `Get ${p.name}`, robots: { index: false, follow: true } } : {};
 }
 
-const NAME: Record<string, string> = { web: "Web", ios: "iOS", android: "Android" };
+const NAME: Record<string, string> = { web: "Web", ios: "iOS", android: "Android", mac: "Mac" };
 
 /**
  * The short link. One per app, for a bio, a QR code or a forwarded message, so

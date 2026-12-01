@@ -129,6 +129,16 @@ test("every legal path on this host resolves to a real file", () => {
   }
 });
 
+test("an archived app's legal paths on this host still resolve", () => {
+  for (const a of productsFile.archived) {
+    for (const kind of ["privacy", "delete"]) {
+      const href = a.legal[kind];
+      if (!href || href.startsWith("http")) continue;
+      assert.ok(existsSync(join(root, "public", href)), `${a.name}.legal.${kind} points at ${href}, which does not exist in public/`);
+    }
+  }
+});
+
 test("anything installable from a store has a privacy policy", () => {
   // Both stores require a policy at a URL they can fetch before a listing can
   // go out, so this one is not a preference.

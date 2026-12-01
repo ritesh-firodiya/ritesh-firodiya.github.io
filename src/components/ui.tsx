@@ -1,4 +1,4 @@
-import { Monitor, Smartphone } from "lucide-react";
+import { Laptop, Monitor, Smartphone } from "lucide-react";
 import { type Product, stageOf, surfaceTags } from "@/lib/products";
 
 /** The release state. The colour is derived; only the words are the product's. */
@@ -18,9 +18,9 @@ export function Chips({ items }: { items: string[] }) {
   );
 }
 
-const SURFACE = { mobile: { label: "Mobile", Icon: Smartphone }, web: { label: "Web", Icon: Monitor } } as const;
+const SURFACE = { desktop: { label: "Mac", Icon: Laptop }, mobile: { label: "Mobile", Icon: Smartphone }, web: { label: "Web", Icon: Monitor } } as const;
 
-/** Mobile, Web, or both. */
+/** Mac, Mobile, Web, or a mix. */
 export function SurfaceTags({ p }: { p: Product }) {
   return (
     <>

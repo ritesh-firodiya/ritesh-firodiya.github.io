@@ -53,6 +53,8 @@ const designs = JSON.parse(await readFile(join(GEN, "designs.json"), "utf8"));
 const today = new Date().toISOString().slice(0, 10);
 
 await rm(MEDIA, { recursive: true, force: true });
+/* Cleared first, so a product that leaves products.json leaves no wiki behind. */
+await rm(join(GEN, "wiki"), { recursive: true, force: true });
 await mkdir(join(GEN, "wiki"), { recursive: true });
 
 /* ── pictures ───────────────────────────────────────────────────────────── */
@@ -270,29 +272,6 @@ function contextOf(paths) {
   };
 }
 
-/* ── which canon modules a product runs ────────────────────────────────────── */
-
-/* The repo's own `.context/context.yaml`. Only `canon:` and `modules:` are read, in
-   either YAML list style, so this needs no YAML dependency. A repo without the
-   file is not on canon yet, and the page says so. */
-async function canonOf(root) {
-  let text;
-  try {
-    text = await readFile(join(root, ".context", "context.yaml"), "utf8");
-  } catch {
-    return null;
-  }
-  const version = text.match(/^canon:\s*([\w.-]+)/m)?.[1] ?? null;
-  const flow = text.match(/^modules:\s*\[([^\]]*)\]/m);
-  const block = text.match(/^modules:\s*\n((?:[ \t]+-[^\n]*\n?)+)/m);
-  const modules = flow
-    ? flow[1].split(",").map((m) => m.trim()).filter(Boolean)
-    : block
-      ? [...block[1].matchAll(/-\s*([\w-]+)/g)].map((m) => m[1])
-      : [];
-  return { version, modules };
-}
-
 /* ── where each product's work stands ─────────────────────────────────────── */
 
 /* The statuses of every record of one kind. A record with no status counts as open. */
@@ -363,7 +342,6 @@ async function architectureFrom(slug, root) {
 const media = {};
 const wiki = {};
 const context = {};
-const canon = {};
 const stages = {};
 const architecture = {};
 
@@ -377,8 +355,6 @@ for (const [slug, source] of Object.entries(sets)) {
   const w = await syncWiki(slug, source.root);
   if (w) wiki[slug] = w;
   context[slug] = contextOf(listTree(source));
-  const z = await canonOf(source.root);
-  if (z) canon[slug] = z;
   const s = await stagesFrom(slug, source.root);
   if (s) stages[slug] = s;
   const a = await architectureFrom(slug, source.root);
@@ -396,7 +372,6 @@ await writeFile(join(GEN, "media.json"), JSON.stringify({ ...header, media }, nu
 await writeFile(join(GEN, "architecture.json"), JSON.stringify({ ...header, architecture }, null, 2) + "\n");
 await writeFile(join(GEN, "wiki.json"), JSON.stringify({ ...header, wiki }, null, 2) + "\n");
 await writeFile(join(GEN, "context.json"), JSON.stringify({ ...header, context }, null, 2) + "\n");
-await writeFile(join(GEN, "canon.json"), JSON.stringify({ ...header, canon }, null, 2) + "\n");
 await writeFile(join(GEN, "stages.json"), JSON.stringify({ ...header, stages }, null, 2) + "\n");
 
 const shots = Object.values(media).reduce((n, m) => n + m.shots.length, 0);

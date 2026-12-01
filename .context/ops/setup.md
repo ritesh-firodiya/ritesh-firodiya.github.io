@@ -10,13 +10,10 @@ GitHub repo secrets, all read-only on product repos. Copies are in
 | Secret | Reads | Kind |
 |---|---|---|
 | `DESIGNS_TOKEN` | the `ritvi-apps` repos in `scripts/designs/sources.mjs` with no `key:` | fine-grained PAT, Contents: read. **Expires 2027-10-05.** Its resource owner must be the org: a token owned by the user account cannot see org repos, which is what the first token got wrong |
-| `DEPLOY_KEY_SCRVIO` | `ritvi-apps/scrvio` | deploy key, never expires |
-| `DEPLOY_KEY_BABUL` | `ritvi-apps/babul` | deploy key (made 2026-10-23; the private half is in `~/git/local/secrets/ritesh-firodiya.github.io/`) |
-| `DEPLOY_KEY_DWARSEVA` | `ritvi-apps/dwarseva` | deploy key |
-| `DEPLOY_KEY_CANON` | `ritesh-firodiya/canon` | deploy key: the repo is outside the org, so the token cannot reach it |
 
 - `DESIGNS_TOKEN` is the PAT named "portfolio-context-ritvi-apps", created 2026-10-04. It is scoped to named repos, so a new product read with it means adding its repo to this token. The older "portfolio-designs" token is unused.
 - A fine-grained PAT covers one owner, so a product under another owner gets a deploy key and a `key:` entry in `scripts/designs/sources.mjs`.
-- The org setting "deploy keys" must stay enabled, or the keyed repos stop reading.
+- No repo is read with a deploy key since 2026-12-01: Babul is private and none of its designs are published, and scrvio and dwarseva are archived. The `DEPLOY_KEY_*` secrets are unused and can be deleted.
+- The design shell comes from a pinned public commit of `ritesh-firodiya/canon-band` (`SHELL` in `scripts/designs/sources.mjs`); no secret.
 
 What happens when one fails: `.context/ops/runbooks/deploy.md`.

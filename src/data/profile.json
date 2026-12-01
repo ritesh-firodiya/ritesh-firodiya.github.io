@@ -211,20 +211,21 @@
   ],
   "projects": [
     {
-      "name": "Chitragupt (चित्रगुप्त)",
-      "tagline": "Household tax review for salaried Indian filers",
-      "description": "Upload Form 16 and see your tax under both regimes side by side, run a 15-question Quick Check, and print the refund you can claim or the deductions you can still use. Free, with a household lens that covers spouse, parents and kids. Next.js on Cloud Run over roughly 189 Firebase Functions, with Zod schemas as the shared contract.",
+      "name": "Babul",
+      "tagline": "Make your whole company AI first",
+      "description": "A Mac app that runs a company's work with its own Claude Code. It learns the company from its GitHub repos into a folder the AI reads, and every change waits for a person's Keep or Undo.",
       "stack": [
-        "Next.js",
-        "Cloud Run",
-        "Firebase Functions",
-        "Firestore",
-        "Zod",
-        "Turborepo"
+        "Tauri 2",
+        "Rust",
+        "React",
+        "TypeScript",
+        "Hono",
+        "Drizzle",
+        "Postgres"
       ],
       "status": "Live",
-      "link": "https://chitragupt.ai",
-      "private": true
+      "private": true,
+      "link": "https://babul.dev"
     },
     {
       "name": "Learning Platform",
@@ -312,25 +313,6 @@
       ]
     },
     {
-      "name": "Aakalan (आकलन)",
-      "tagline": "Your expenses and everyone else's, on one ledger",
-      "description": "Track what you spend on your own, split anything with friends, flatmates and colleagues, and settle up over UPI without leaving the app. iOS beta is open to anyone via TestFlight; Android is in closed testing.",
-      "stack": [
-        "Expo",
-        "React Native",
-        "Firestore",
-        "RevenueCat"
-      ],
-      "status": "Closed testing — iOS beta open",
-      "links": [
-        {
-          "label": "Join iOS Beta",
-          "url": "https://testflight.apple.com/join/S45tHrsf"
-        }
-      ],
-      "private": true
-    },
-    {
       "name": "AskCal",
       "tagline": "AI calorie counter that admits what it can't see",
       "description": "Every camera-first calorie app turns a photo into one confident number, but a photo cannot show the oil a dish was cooked in. AskCal marks each value Seen, Guessed or Unknown, resolves against USDA data, and asks one or two questions instead of guessing. In review on Google Play and the App Store; open test tracks until then.",
@@ -345,53 +327,6 @@
       "private": true
     },
     {
-      "name": "Scrvio",
-      "tagline": "Privacy-first browser screen recorder",
-      "description": "Record screen, camera and audio straight from the browser with no install and no sign-up, then keep recordings in your own S3 bucket rather than a vendor's cloud. Team workspaces, shareable links with expiry, and Stripe-backed per-seat billing.",
-      "stack": [
-        "NestJS",
-        "Next.js",
-        "PostgreSQL",
-        "Prisma",
-        "Stripe",
-        "S3"
-      ],
-      "status": "Live",
-      "link": "https://scrvio.com"
-    },
-    {
-      "name": "Babul",
-      "tagline": "Version control for design",
-      "description": "Captures a live product into pages, components and styles, then changes it on branches, verifies the branch against the live site and merges it as a version of main — with AI edits, a CLI and an MCP server for coding agents. Row-level security keeps each company's data apart.",
-      "stack": [
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Turborepo",
-        "Prisma",
-        "Postgres",
-        "Playwright"
-      ],
-      "status": "Live",
-      "private": true,
-      "link": "https://babul.dev"
-    },
-    {
-      "name": "DwarSeva",
-      "tagline": "Approval and society management",
-      "description": "A modular society management system covering visitor check-ins, community events, service requests, payments and staff attendance. Backend, web admin and mobile share one Turborepo with NestJS, GraphQL and Prisma at the core.",
-      "stack": [
-        "NestJS",
-        "Next.js",
-        "GraphQL",
-        "Prisma",
-        "PostgreSQL",
-        "Docker"
-      ],
-      "status": "In build",
-      "private": true
-    },
-    {
       "name": "Seedha Ghar",
       "tagline": "Map-based property listings",
       "description": "Property search on a map, with a prepaid wallet and a universal ₹5-per-action friction filter so only serious enquiries get through. Every listing is verified by a human.",
@@ -401,18 +336,6 @@
         "Expo",
         "NestJS",
         "PostgreSQL"
-      ],
-      "status": "In design",
-      "private": true
-    },
-    {
-      "name": "Plan-Kid",
-      "tagline": "Parenthood journey app for couples",
-      "description": "From the pre-decision stage through to parenting, across Knowledge, Journal, Motivation and Tracking. Design and product stage.",
-      "stack": [
-        "Expo",
-        "React Native",
-        "Firebase"
       ],
       "status": "In design",
       "private": true

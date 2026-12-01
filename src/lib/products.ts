@@ -51,6 +51,9 @@ export const verifiedOn: string = data.verifiedOn;
  */
 export const products: Product[] = data.products;
 
+/** Archived apps whose legal documents stay published. Never listed as products. */
+export const archived = data.archived;
+
 export const bySlug = (slug: string): Product | undefined =>
   products.find((p) => p.slug === slug);
 
@@ -166,13 +169,13 @@ export const surfacesOf = (slug: string): string[] => Object.keys(styleGuide?.re
 
 /** Whether a product is a phone app, a site, or both: the tags on its card.
  *  Counted from what is drawn and what is built, so it cannot be mistyped. */
-export type Surface = "mobile" | "web";
+export type Surface = "mobile" | "web" | "desktop";
 export function surfaceTags(p: Product): Surface[] {
   const built = Object.entries(p.platforms)
     .filter(([, v]) => v && v.state !== "none")
-    .map(([k]) => (k === "web" ? "web" : "mobile"));
+    .map(([k]) => (k === "web" ? "web" : k === "mac" ? "desktop" : "mobile"));
   const found = new Set<string>([...surfacesOf(p.slug), ...built]);
   if (found.size === 0) found.add(p.kind === "platform" ? "web" : "mobile");
-  return (["mobile", "web"] as const).filter((s) => found.has(s));
+  return (["desktop", "mobile", "web"] as const).filter((s) => found.has(s));
 }
 export const totalScreens = Object.keys(designSets).reduce((n, slug) => n + screensFor(slug).length, 0);

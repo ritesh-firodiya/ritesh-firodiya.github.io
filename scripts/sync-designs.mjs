@@ -86,13 +86,14 @@ async function vendorBoot(js) {
 }
 
 await rm(OUT, { recursive: true, force: true });
+await rm(PAGES, { recursive: true, force: true });
 await mkdir(VENDOR, { recursive: true });
 
 const { mode, sets } = resolveSources();
 
 /* One shell, canon's, published once for every set. Without it nothing can
    be checked or shown, so stop rather than publish broken pages. */
-const shellDir = resolveShell(mode);
+const shellDir = resolveShell();
 await mkdir(SHELL_OUT, { recursive: true });
 for (const f of await readdir(shellDir).catch(() => [])) {
   let text = await readFile(join(shellDir, f), "utf8");

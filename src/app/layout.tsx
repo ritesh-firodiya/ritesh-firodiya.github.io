@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s — Ritesh Firodiya",
   },
   description:
-    "Hobby apps and developer tools by Ritesh Firodiya, a Senior Software Engineer at Zendesk: games, money tools and canon, the open-source Claude Code plugin that shows usage and prompt cache, and keeps AI on my domain.",
+    "Side projects by Ritesh Firodiya, a Senior Software Engineer at Zendesk: Babul, a Mac app that runs a company's work with its own Claude Code, plus games, apps and tools.",
   openGraph: {
     type: "website",
     siteName: "Ritesh Firodiya",

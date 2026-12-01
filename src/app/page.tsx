@@ -13,8 +13,8 @@ import { profile } from "@/lib/profile";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /* Two parts: who, then work (2026-10-27). The order of products.json is the
-   running order: the first row is AskCal, Babul, Chitragupt, Imposter. Every
-   project is the same card, picture first. Each product's stages are on its own page, not here. */
+   running order: Babul, the star project, comes first, then AskCal, Imposter,
+   Charades. Every project is the same card, picture first. Each product's stages are on its own page, not here. */
 function Card({ href, picture, name, state, tagline }: { href: string; picture: ReactNode; name: string; state: ReactNode; tagline: string }) {
   return (
     <Link href={href} className="glass overflow-hidden">
@@ -46,12 +46,15 @@ export default function Home() {
             </p>
             <h1 className="display grad-text mx-auto mt-3 max-w-[16ch]">{profile.headline}</h1>
             <p className="mx-auto mt-3 max-w-[52ch] text-lead text-ink-2">
-              {products.length} hobby projects, from idea to store: games, money tools and developer tools. {stageCounts.live} are live.
+              {products.length} side projects, from idea to store: games, apps and tools. {stageCounts.live} are live.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <a href="#work" className="btn btn-primary">
                 See the projects <ArrowDown size={16} aria-hidden />
               </a>
+              <Link href="/products/babul/" className="btn btn-quiet">
+                Star project: Babul
+              </Link>
             </div>
           </div>
         </section>

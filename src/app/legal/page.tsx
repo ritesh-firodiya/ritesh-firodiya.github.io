@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
-import { products } from "@/lib/products";
+import { archived, products } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Legal",
@@ -44,6 +44,22 @@ export default function LegalPage() {
                     )}
                     {p.legal.privacy && p.legal.delete && " · "}
                     {p.legal.delete && <a href={p.legal.delete} className="text-link">Delete account</a>}
+                  </td>
+                </tr>
+              ))}
+              {archived.map((a) => (
+                <tr key={a.name}>
+                  <td className="font-semibold">
+                    {a.name} <span className="font-normal text-ink-3">(archived)</span>
+                  </td>
+                  <td>
+                    {a.legal.privacy && (
+                      <a href={a.legal.privacy} className="text-link">
+                        Privacy policy
+                      </a>
+                    )}
+                    {a.legal.privacy && a.legal.delete && " · "}
+                    {a.legal.delete && <a href={a.legal.delete} className="text-link">Delete account</a>}
                   </td>
                 </tr>
               ))}

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prepare": "git config core.hooksPath .githooks",
     "contrast": "node scripts/check-contrast.mjs",
     "build": "next build",
     "start": "next start",

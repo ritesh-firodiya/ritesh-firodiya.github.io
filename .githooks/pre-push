@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs before every push. Lint, types and the data tests, the checks that need
+# no network and no build. CI runs the rest on the push itself.
+set -e
+command -v pnpm >/dev/null 2>&1 || { echo "pre-push: pnpm is not installed" >&2; exit 1; }
+pnpm lint
+pnpm typecheck
+pnpm test:data

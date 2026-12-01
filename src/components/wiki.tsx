@@ -44,7 +44,7 @@ export function WikiRail({ p, on }: { p: Product; on?: WikiType }) {
         ))}
       </nav>
 
-      {galleries.length > 0 && (
+      {galleries[0] && (
         <a href={galleries[0].href} className="btn btn-quiet mt-7 w-full">
           <Workflow size={16} aria-hidden /> Open the design set
         </a>

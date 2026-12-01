@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-const PLATFORM: Record<string, { name: string; Icon: LucideIcon }> = {
+type PlatformKey = keyof Product["platforms"];
+const PLATFORM: Record<PlatformKey, { name: string; Icon: LucideIcon }> = {
   web: { name: "Web", Icon: Monitor },
   ios: { name: "iOS", Icon: Apple },
   android: { name: "Android", Icon: Play },
@@ -48,7 +49,7 @@ const PLATFORM: Record<string, { name: string; Icon: LucideIcon }> = {
 type Door = { key: string; href: string; label: string; Icon: LucideIcon; title?: string };
 
 function doorsOf(p: Product): Door[] {
-  const platforms = Object.entries(p.platforms).filter(([, v]) => v) as [string, Platform][];
+  const platforms = Object.entries(p.platforms).filter(([, v]) => v) as [PlatformKey, Platform][];
   const doors: Door[] = [];
   for (const [k, v] of platforms) {
     if (v.state !== "live" && v.state !== "beta") continue;
@@ -170,7 +171,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <img src={icon} alt="" width={40} height={40} className="app-icon" />
               ) : (
                 <span className="app-icon app-icon--none" aria-hidden>
-                  {p.name[0].toUpperCase()}
+                  {p.name.charAt(0).toUpperCase()}
                 </span>
               )}
               <h1 className="page-title grad-text">{p.name}</h1>

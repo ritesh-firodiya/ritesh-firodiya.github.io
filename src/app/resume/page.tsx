@@ -103,15 +103,17 @@ export default function ResumePage() {
               <Chips items={v} />
             </div>
           ))}
-          <div className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[8rem_1fr] lg:col-span-2">
-            <p className="eyebrow pt-1">Education</p>
-            <p className="text-base">
-              <b className="font-semibold">{school.degree}</b>{" "}
-              <span className="text-ink-2">
-                · {school.institution} · {school.from} — {school.to}
-              </span>
-            </p>
-          </div>
+          {school && (
+            <div className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[8rem_1fr] lg:col-span-2">
+              <p className="eyebrow pt-1">Education</p>
+              <p className="text-base">
+                <b className="font-semibold">{school.degree}</b>{" "}
+                <span className="text-ink-2">
+                  · {school.institution} · {school.from} — {school.to}
+                </span>
+              </p>
+            </div>
+          )}
         </div>
       </main>
       <SiteFooter />

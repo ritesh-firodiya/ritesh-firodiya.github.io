@@ -23,6 +23,7 @@ function Gate() {
 /** One stage. With records it is a stack holding the count, and it opens to the count by status. */
 export function StageNode({ node, group }: { node: StageNodeData; group: string }) {
   const Icon = ICON[node.icon];
+  if (!Icon) throw new Error(`stage icon "${node.icon}" is not in ICON`);
   const classes = `map-node map-node--${node.tone}${node.off ? " map-node--off" : ""}${node.branch ? " map-node--branch" : ""}`;
   return (
     <li className={classes} style={{ "--x": node.left, "--y": node.top } as CSSProperties}>

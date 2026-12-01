@@ -38,7 +38,7 @@ function Phone({ p, className }: { p: Product; className: string }) {
   if (!screen && !shot) return null;
   return (
     <div className={`overflow-hidden rounded-lg border border-line-strong bg-surface shadow-lg ${className}`}>
-      {screen ? <Embed src={screen} title={`${p.name} mobile screen`} phone /> : <ShotImage shot={shot} name={p.name} className="rounded-none" />}
+      {screen ? <Embed src={screen} title={`${p.name} mobile screen`} phone /> : shot && <ShotImage shot={shot} name={p.name} className="rounded-none" />}
     </div>
   );
 }

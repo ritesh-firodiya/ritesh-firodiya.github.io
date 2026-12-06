@@ -12,7 +12,7 @@
 <p class="crumb"><a href="/legal/">Legal</a></p>
 
 <h1>Privacy Policy</h1>
-<p class="subtitle">Imposter: Find the Liar — the social deduction party game<br>Last updated: 12 October 2026 (version 2.0.1)</p>
+<p class="subtitle">Imposter: Find the Liar — the social deduction party game<br>Last updated: 6 December 2026 (version 2.4.0)</p>
 
 <div class="highlight">
   <p><strong>A game on one phone sends us nothing.</strong> Your players, scores and settings stay on your device. <strong>Online rooms are different:</strong> to play with people on other phones, the name you pick and the clues you type are kept on our server for about a day, so the others in your room can see them. The app has no ads, no analytics and no crash reporting.</p>
@@ -22,7 +22,7 @@
 <ul>
   <li>No email, no phone number, no password. The app never asks who you are.</li>
   <li>One phone: nothing leaves the device.</li>
-  <li>Online: a random ID, the name and icon you choose, your one-word clues, your vote and your score go to our server. A room and everything in it is deleted automatically, normally within two days of the last thing that happened in it.</li>
+  <li>Online: a random ID, the name and icon you choose, your one-word clues, your vote and your score go to our server. If the host turns on their own words for a room, that list goes too. A room and everything in it is deleted automatically, normally within two days of the last thing that happened in it.</li>
   <li>We do not sell data, and there is no advertising or analytics company in this app.</li>
 </ul>
 
@@ -41,12 +41,12 @@
 <p>Online rooms need a server, because nobody's phone may hold another player's card. When you make or join a room, this happens:</p>
 <ul>
   <li><strong>A random ID.</strong> The app signs in anonymously with Firebase Authentication, a Google service. It gives your install a random ID. There is no email, phone number or password behind it, and we cannot tell from it who you are.</li>
-  <li><strong>What you choose and type.</strong> The name and icon you play as, the one-word clues you type, who you voted for, and your score.</li>
+  <li><strong>What you choose and type.</strong> The name and icon you play as, the one-word clues you type, who you voted for, and your score. If you host a room and turn on your own words, the words and hints you wrote, so the server can deal from them.</li>
   <li><strong>What the game deals.</strong> Your card (the word, or the hint), the room code, the room's settings, and whether your phone is still connected.</li>
 </ul>
-<p><strong>Who can see it.</strong> Everyone in your room sees your name, icon, clues and score. Only your own phone can read your card and your vote. The result shows who the room accused, not who voted for whom. A room can be joined only by someone who has its four-letter code.</p>
+<p><strong>Who can see it.</strong> Everyone in your room sees your name, icon, clues and score. Only your own phone can read your card, and your vote until the round ends. The result shows who the room accused and who voted for whom. A host's own word list is never shown to anyone: only the word dealt each round reaches the cards. A room can be joined only by someone who has its four-letter code.</p>
 <p><strong>There is no chat, voice or video.</strong> The only things a player can type are a name and one-word clues.</p>
-<p><strong>How long it is kept.</strong> A room expires a day after the last thing that happened in it. The room, its players, cards, clues and votes are then deleted automatically. Deletion is not instant, and normally completes within two days of that last activity.</p>
+<p><strong>How long it is kept.</strong> A room expires a day after the last thing that happened in it. The room, its players, cards, clues, votes and any own words are then deleted automatically. Deletion is not instant, and normally completes within two days of that last activity.</p>
 <p><strong>What is kept longer.</strong> Two things, neither of which names you: the random ID itself, and a count of how many rooms that ID has made. The count is how the app knows whether your one free room has been used. A table you played online is also saved on your own device, in your history, like a one-phone table.</p>
 <p><strong>Where it is.</strong> Rooms are stored in Google Cloud Firestore and handled by Google Cloud Functions, in Mumbai, India. When your phone talks to these services, Google receives technical data such as your IP address, as any internet service does. Firebase Authentication keeps the IP addresses it logs for a few weeks. See <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.</p>
 <p><strong>Checking it is the real app.</strong> From version 2.0.1, when you play online the app uses Firebase App Check, a Google service. Your phone asks Google Play (Play Integrity) or Apple (App Attest) to confirm that the app is a real copy on a real device, and sends the answer to Google with each request. This is used only to keep scripts and fake apps out of rooms. It does not say who you are.</p>

@@ -550,6 +550,64 @@
       "repo": null
     },
     {
+      "slug": "both-said",
+      "name": "Both Said",
+      "stageLabel": "In build",
+      "fullName": "Both Said: Couples Questions",
+      "tagline": "One question a day, for two phones.",
+      "blurb": "A daily question for you and your person, each on your own phone. Your answers stay hidden until you have both replied.",
+      "sourceOfTruth": "ritvi-apps/both-said",
+      "kind": "app",
+      "model": "one-time",
+      "price": "$9.99 once",
+      "priceNote": "The daily question is free for good",
+      "modelDetail": "The daily question is free for good. One payment unlocks every question pack for both phones in a pair; nothing renews. Prices are the US ones; the stores set the rest, and India is ₹499.",
+      "ads": "None",
+      "adSurfaces": [],
+      "offline": "An answer written offline is sent once the phone is back online",
+      "analytics": "None",
+      "version": null,
+      "notBuilt": false,
+      "unreleasedNote": "Not on any store yet.",
+      "platforms": {},
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "Firebase",
+        "RevenueCat"
+      ],
+      "features": [
+        {
+          "icon": "eye-off",
+          "title": "Hidden until you both answer",
+          "body": "Neither of you sees the other's answer until both have replied."
+        },
+        {
+          "icon": "clock",
+          "title": "Your time, your time zone",
+          "body": "Each pair picks the time the question opens, and it works across two time zones."
+        },
+        {
+          "icon": "users",
+          "title": "More than one person",
+          "body": "Pair with a partner, a friend or family, each with its own daily question."
+        }
+      ],
+      "permissions": [
+        {
+          "name": "Notifications",
+          "why": "To tell you when today's question opens and when your person has answered. Optional."
+        }
+      ],
+      "screens": [],
+      "legal": {
+        "privacy": "/legal/both-said/privacy-policy.html",
+        "delete": "/legal/both-said/delete-data.html"
+      },
+      "repo": null
+    },
+    {
       "slug": "seedha-ghar",
       "name": "Seedha Ghar",
       "stageLabel": "In design",

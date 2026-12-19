@@ -17,3 +17,6 @@ minimumReleaseAge: 1440
 # not the `onlyBuiltDependencies` the older docs describe.
 allowBuilds:
   unrs-resolver: true
+overrides:
+  # GHSA-ghv9-86vm-4v8m (critical) and two more. Build tooling, Windows only.
+  'cross-spawn@>=7 <7.1.1': ^7.1.1

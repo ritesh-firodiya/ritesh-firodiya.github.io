@@ -1,4 +1,5 @@
-{
+/* Plain data, drawn by the design shell's Architecture view. A script, because a browser refuses fetch on file://. */
+window.BABUL_ARCH = {
   "schema_version": 2,
   "verified": "2026-11-01",
   "summary": "A static site on GitHub Pages. No server, no request-time data. Every push to main builds it in GitHub Actions, pulling design sets and wikis from 16 product repos. It also hosts the apps' privacy policies and AdMob's app-ads.txt.",
@@ -63,4 +64,4 @@
     "Two Play listings still point at the site root, not their own page (task T012).",
     "Pages limits are not recorded beyond the wiki's '1GB'. At 115 MB the export uses about a ninth of it."
   ]
-}
+};

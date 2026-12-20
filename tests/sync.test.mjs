@@ -37,7 +37,7 @@ test("raw HTML in a wiki is shown as text", () => {
   assert.equal(escapeHtml('Viewing as <name> "x" & y'), "Viewing as &lt;name&gt; &quot;x&quot; &amp; y");
 });
 
-const LIBS = ["tailwind-browser-4.3.5.js", "lucide-0.544.0.min.js", "react-18.3.1.min.js", "react-dom-18.3.1.min.js", "reactflow-11.11.4.js", "reactflow-11.11.4.css"];
+const LIBS = ["tailwind-browser-4.3.5.js", "lucide-0.544.0.min.js"];
 
 /** A minimal Babul set on disk, and a shell whose scan.mjs reports what it can see of the environment. */
 function fakeSet({ libs = LIBS, tokens = {}, page = "<html></html>" } = {}) {

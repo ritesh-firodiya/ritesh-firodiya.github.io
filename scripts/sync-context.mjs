@@ -327,14 +327,17 @@ async function stagesFrom(slug, root) {
 
 /** Names and paths only: publicArchitecture decides what leaves the private repo. */
 async function architectureFrom(slug, root) {
-  const file = join(root, ".context", "architecture", "architecture.json");
+  const file = join(root, ".context", "architecture", "architecture.js");
   let raw;
   try {
     raw = await readFile(file, "utf8");
   } catch {
     return null;
   }
-  const published = publicArchitecture(JSON.parse(raw));
+  /* A script, so the design set can open it from disk: one object set on window. */
+  const data = /window\.\w+_ARCH = (\{[\s\S]*\});?\s*$/.exec(raw)?.[1];
+  if (!data) throw new Error(`${slug}: .context/architecture/architecture.js is not one object set on window`);
+  const published = publicArchitecture(JSON.parse(data));
   if (published) assertNoSecrets(JSON.stringify(published), `${slug} architecture`);
   return published;
 }

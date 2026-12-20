@@ -1,0 +1,511 @@
+/* ============================================================================
+   The shell's stylesheet — identical in every product. Never edit per product.
+   ============================================================================
+   The frame a screen sits in, the shell around it, and the views it draws.
+   Every colour a product owns comes from tokens.js through theme.js; every
+   class a product's components need is in <size>/styles.css. Nothing here may
+   name a product, and nothing in the shell section may read a product token.
+   ============================================================================ */
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tracking-label: 0.18em;
+
+  /* The device, not the product: every set draws the same phone. */
+  --radius-phone: 40px;
+  --shadow-phone: 0 0 0 1px var(--line-strong), 0 30px 60px -20px rgb(0 0 0 / 0.18);
+  --frame-w: 390px;
+  --frame-h: 844px;
+}
+
+/* Tailwind 4's utilities sit in cascade layers, so a plain rule beats every one of them;
+   the shell's defaults go in its base layer, under the utilities, as they did in Tailwind 3. */
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    background: var(--page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+}
+
+@layer base { .num  { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: -0.01em; } }
+
+/* ---- Phone frame — a device, not a utility --------------------------------
+   390 wide is the spec and never changes. The HEIGHT is clamped to whatever is
+   left under the chrome bar, and the content scrolls inside the frame the way
+   it scrolls on the phone.
+
+   This replaces a transform: scale() approach that looked right and was not —
+   a transform does not change layout height, so the frame still occupied its
+   full 844px, and the page scrolled to reveal a frame that was already drawn
+   smaller. --chrome-h is measured by shell.js, because the bar wraps to two
+   rows on a narrow window and a guessed constant is wrong exactly when it
+   matters. */
+/* In the base layer, so a set's own frame (a splash, a camera) and a utility on it win. */
+@layer base {
+  .phone {
+    width: var(--frame-w);
+    max-width: 100%;
+    height: min(var(--frame-h), calc(100dvh - var(--chrome-h, 0px) - var(--stage-pad, 32px)));
+    background: var(--frame);
+    /* The frame re-resolves ink itself. Without this, text with no colour class
+       inherits body's COMPUTED colour, which was resolved in the light scope —
+       so a dark frame kept black body text while everything token-driven around
+       it turned white. A variable remap only reaches declarations that read the
+       variable; inheritance carries the old value, not the new name. */
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-phone);
+    box-shadow: var(--shadow-phone);
+  }
+}
+.phone::-webkit-scrollbar { width: 0; }
+/* A footer pinned to the bottom of the DEVICE, not the bottom of the content:
+   sticky keeps it in view while the content above it scrolls, which is what a
+   tab bar or a primary action actually does on the phone. */
+.phone > .pin-bottom { margin-top: auto; position: sticky; bottom: 0; }
+
+/* The stage is exactly the frame plus its padding, so the page itself never
+   scrolls on a screen that already fits. */
+.stage {
+  display: grid;
+  place-items: start center;
+  /* The same variable the frame subtracts from its own height, so the two
+     cannot disagree. A literal 16px here left the frame 32px shorter than the
+     space it was given. */
+  padding: calc(var(--stage-pad, 32px) / 2) 0;
+  height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* ?bare is what the screenshots sheet embeds and what you capture a single
+   screen with. The gutter and the device rounding are framing for a screen
+   being *looked at*; inside a 390x844 tile they are a white margin and four
+   clipped corners, and the frame no longer fills the tile it was sized for. */
+[data-bare] { --stage-pad: 0px; }
+[data-bare] .phone {
+  border-radius: 0;
+  box-shadow: none;
+  max-width: none;
+}
+
+/* A screen with a modal over it does not scroll. `position: absolute; inset: 0`
+   resolves against the frame's padding box, and in a scroll container that is
+   the visible box pinned to the top of the scrollable area — so scrolling the
+   frame slid the backdrop off the screen and left the card floating over
+   nothing. A modal blocks the content underneath in the app too. */
+.phone--modal { overflow: hidden; }
+
+
+/* The space the OS status bar takes. The app pads for it (pt-safe), so a
+   screen without it sits ~44px too high; the clock and battery are the OS's,
+   not the product's, so nothing is drawn in it. */
+.safe-top { flex: none; height: 44px; }
+
+/* ---- The shell — injected by shell.js, not part of the product -----------
+   Babul's frame in View mode: bar, rail, page list, canvas.
+
+   Its colours are its own, not the palette's: reading --brand-500 made the same
+   control blue in one set and navy in another, and the frame read as part of
+   the product. Nothing in this section may reference a product token. */
+:root {
+  --chrome-bg:      #ffffff;
+  --chrome-line:    #e4e4e7;   /* zinc-200 */
+  --chrome-ink:     #3f3f46;   /* zinc-700 */
+  --chrome-ink-2:   #52525b;   /* zinc-600 */
+  --chrome-ink-3:   #6b6b74;   /* 4.8:1 on chrome-soft, the darkest ground it sits on */
+  --chrome-active:  #18181b;   /* zinc-900 */
+  --chrome-soft:    #f4f4f5;   /* zinc-100 */
+  --chrome-canvas:  #fafafa;
+  --chrome-dot:     #d4d4d8;   /* zinc-300 */
+}
+
+body.shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 84px auto minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--chrome-canvas);
+  color: var(--chrome-ink);
+  font-size: 13px;
+}
+/* No weight: a page's own link colours always win over the shell's. */
+@layer base { :where(.shell a) { color: inherit; text-decoration: none; } }
+
+.shell-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 48px;
+  padding: 9px 14px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--chrome-line);
+}
+.shell-logo { width: 24px; height: 24px; border-radius: 6px; }
+.shell-product { font-weight: 600; color: var(--chrome-active); }
+.shell-sep { color: var(--chrome-ink-3); }
+.shell-surface { color: var(--chrome-ink-2); }
+.shell-spacer { flex: 1; }
+.shell-ico { display: grid; place-items: center; line-height: 0; }
+.shell svg.shell-ico, .shell .shell-ico svg { width: 16px; height: 16px; }
+.shell-ico--text { width: auto; font-size: 10px; line-height: 1; }
+
+.shell-seg { display: inline-flex; padding: 2px; border: 1px solid var(--chrome-line); border-radius: 8px; }
+.shell-seg-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--chrome-ink-2);
+  cursor: pointer;
+}
+.shell-seg-btn.is-on { background: var(--chrome-soft); color: var(--chrome-active); }
+.shell-seg-btn--text { width: auto; padding: 0 10px; font-size: 12px; text-decoration: none; }
+
+.shell-rail {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+  background: var(--chrome-bg);
+  border-right: 1px solid var(--chrome-line);
+}
+.shell-rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  color: var(--chrome-ink-2);
+}
+.shell-rail-item:hover { color: var(--chrome-active); }
+.shell-rail-item.is-on { background: var(--chrome-soft); color: var(--chrome-active); }
+.shell-rail-item.is-off { color: var(--chrome-ink-3); cursor: default; }
+.shell-rail-label { font-size: 11px; }
+
+.shell-list {
+  grid-column: 2;
+  grid-row: 2;
+  width: 232px;
+  overflow-y: auto;
+  padding: 10px 8px 24px;
+  background: var(--chrome-bg);
+  border-right: 1px solid var(--chrome-line);
+}
+.shell-filter {
+  width: 100%; height: 32px; margin-bottom: 8px; padding: 0 10px;
+  border: 1px solid var(--chrome-line); border-radius: 8px;
+  background: var(--chrome-bg); color: var(--chrome-active); font: inherit;
+}
+.shell-filter::placeholder { color: var(--chrome-ink-3); }
+.shell-none { margin: 8px; color: var(--chrome-ink-2); }
+.shell-list-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 8px 4px;
+  color: var(--chrome-ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.shell-count { font-variant-numeric: tabular-nums; }
+.shell-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--chrome-ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.shell-list [hidden] { display: none; }
+.shell-list-item svg { flex: none; color: var(--chrome-ink-3); }
+.shell-list-item:hover { background: var(--chrome-soft); }
+.shell-list-item.is-on { background: var(--chrome-soft); color: var(--chrome-active); font-weight: 600; }
+.shell-list-item.is-on svg { color: var(--chrome-active); }
+
+.shell-canvas {
+  grid-column: 3;
+  grid-row: 2;
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+  background-color: var(--chrome-canvas);
+  background-image: radial-gradient(var(--chrome-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.shell-canvas > .stage { height: 100%; }
+/* zoom, not transform: it changes layout size, so the frame still clamps to the canvas. Lengths inside are zoomed too, hence the division. */
+.shell-canvas .phone {
+  zoom: var(--frame-zoom, 1);
+  max-width: none;
+  height: min(var(--frame-h), calc((100dvh - var(--chrome-h, 0px) - var(--stage-pad, 32px)) / var(--frame-zoom, 1)));
+}
+/* Dots say "drawing board". A view with words to read sits on plain ground. */
+.shell-canvas--doc { background: var(--chrome-canvas); scroll-behavior: smooth; }
+
+/* The page's controls sit in the bar: ‹ name ›, the states, then sizes and Preview on the right. */
+.shell-page-name { padding: 0 4px; font-weight: 600; color: var(--chrome-active); white-space: nowrap; }
+.shell-states { margin-left: 6px; flex-wrap: nowrap; }
+.shell-state { height: 24px; white-space: nowrap; color: var(--chrome-ink-2); }
+.shell-state:hover { color: var(--chrome-active); }
+.shell-state.is-on { background: var(--chrome-active); color: var(--chrome-bg); font-weight: 600; cursor: default; }
+.shell-more { position: relative; }
+.shell-more > summary { display: inline-flex; gap: 2px; list-style: none; }
+.shell-more > summary::-webkit-details-marker { display: none; }
+.shell .shell-more > summary svg { width: 12px; height: 12px; }
+.shell-more-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30;
+  display: flex; flex-direction: column; min-width: 160px; padding: 4px;
+  background: var(--chrome-bg); border: 1px solid var(--chrome-line); border-radius: 8px;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+}
+.shell-more-item { padding: 6px 10px; border-radius: 6px; white-space: nowrap; color: var(--chrome-ink); }
+.shell-more-item:hover { background: var(--chrome-soft); }
+.shell-preview {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
+  border: 1px solid var(--chrome-line); border-radius: 8px; color: var(--chrome-ink); font-weight: 600;
+}
+.shell-preview:hover { color: var(--chrome-active); background: var(--chrome-soft); }
+.shell .shell-preview svg { width: 14px; height: 14px; }
+.shell-about { flex-basis: 100%; min-width: 0; margin-top: 6px; color: var(--chrome-ink-2); }
+.shell-about > summary { display: flex; align-items: flex-start; gap: 6px; list-style: none; cursor: pointer; }
+.shell-about > summary::-webkit-details-marker { display: none; }
+.shell-about > summary:hover { color: var(--chrome-active); }
+.shell .shell-about > summary svg { flex: none; width: 14px; height: 14px; margin-top: 3px; transition: transform 0.15s; }
+.shell .shell-about[open] > summary svg { transform: rotate(90deg); }
+.shell-about-note { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shell-about[open] .shell-about-note { max-width: 900px; white-space: normal; }
+.shell-facts { display: grid; grid-template-columns: max-content minmax(0, 900px); gap: 6px 16px; margin: 10px 0 4px 20px; }
+.shell-facts dt { color: var(--chrome-ink-3); }
+.shell-facts dd { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; color: var(--chrome-ink); }
+@media (prefers-reduced-motion: reduce) { .shell .shell-about > summary svg { transition: none; } .shell-canvas--doc { scroll-behavior: auto; } }
+
+/* Shared by every view the shell draws. */
+.shell-h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 600; color: var(--chrome-active); }
+.shell-h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--chrome-active); }
+.shell-h2 .shell-count { font-size: 12px; font-weight: 400; color: var(--chrome-ink-3); }
+.shell-lede { max-width: 720px; margin: 4px 0 12px; line-height: 1.5; color: var(--chrome-ink-2); }
+.shell-chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 8px; border-radius: 6px; background: var(--chrome-soft); color: var(--chrome-ink); font-size: 12px; line-height: 18px; }
+a.shell-chip:hover { background: var(--chrome-line); color: var(--chrome-active); }
+.shell-facts .shell-chip { margin: 0; }
+.shell-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.45; text-align: left; color: var(--chrome-ink); }
+.shell-table th { padding: 9px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--chrome-ink-2); border-bottom: 1px solid var(--chrome-line); }
+.shell-table td { padding: 9px 12px; vertical-align: top; border-bottom: 1px solid var(--chrome-line); }
+.shell-table td:first-child { font-weight: 600; color: var(--chrome-active); }
+:is(.shell-bar, .shell-rail, .shell-list, .pages, .comp-head, .arch-view) :focus-visible { outline: 2px solid var(--chrome-active); outline-offset: 2px; }
+
+/* ?preview: the page alone, filling the window, clicks live (preview.js). */
+[data-preview] .stage { padding: 0; height: 100dvh; }
+[data-preview] .phone { width: 100vw; height: 100dvh; max-width: none; }
+.preview-exit {
+  position: fixed; right: 16px; bottom: 16px; z-index: 2147483647;
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+  border-radius: 999px; background: #18181b; color: #fafafa;
+  font: 600 12px/1 var(--font-sans); text-decoration: none;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.4);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.preview-exit kbd { padding: 2px 5px; border-radius: 4px; background: #3f3f46; font: inherit; font-weight: 500; }
+.preview-exit.is-hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.shell-divider { width: 1px; height: 20px; margin: 0 4px; background: var(--chrome-line); }
+.shell-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--chrome-ink-2);
+  cursor: pointer;
+}
+.shell-icon:hover { color: var(--chrome-active); background: var(--chrome-soft); }
+.shell-icon.is-on { color: var(--chrome-active); border-color: var(--chrome-line); background: var(--chrome-soft); }
+.shell-icon.is-off { color: var(--chrome-ink-3); background: none; cursor: default; }
+
+/* lucide injects an <svg> in place of the <i> and inherits currentColor. */
+@layer base { .lucide { display: inline-block; vertical-align: -0.125em; stroke-width: 2; } }
+
+/* ---- a11y baseline -------------------------------------------------------- */
+/* In a layer, so a page's own focus style (a utility) wins over this default ring;
+   unlayered, it drew a thick dark outline inside the Prompt Island's text box. */
+@layer base {
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+  }
+}
+
+
+/* ---- Views: what the shell draws in the canvas -------------------------------
+   The board and the swatches show PRODUCT values, so they paint with product
+   tokens; their labels and lines are the shell's. */
+.shell-count--end { margin-left: auto; color: var(--chrome-ink-3); }
+
+/* Pages: live pictures, by group. Small groups share a row. */
+.pages { display: flex; flex-wrap: wrap; gap: 36px 48px; padding: 28px 32px 96px; }
+.pages-grid { display: flex; flex-wrap: wrap; gap: 24px 20px; }
+.pages-card { width: var(--thumb-w); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.pages-card b { font-weight: 600; color: var(--chrome-active); }
+.pages-states { font-size: 12px; color: var(--chrome-ink-3); }
+.pages-thumb {
+  position: relative; flex: 0 0 100%; overflow: hidden; margin-bottom: 6px; border-radius: 10px;
+  background: var(--chrome-bg); box-shadow: 0 0 0 1px var(--chrome-line);
+}
+.pages-thumb iframe { display: block; max-width: none; border: 0; transform-origin: 0 0; pointer-events: none; }
+.pages-card:hover .pages-thumb { box-shadow: 0 0 0 2px var(--chrome-active); }
+
+/* Components: a panel per variant, its states side by side, on the product's own page colour. */
+.comp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 1200px; padding: 28px 32px 96px; }
+.comp-source { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 12px; color: var(--chrome-ink-2); }
+.comp-used { margin: 12px 0 0; line-height: 26px; color: var(--chrome-ink-2); }
+.comp-used > summary { cursor: pointer; }
+.comp-board {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 32px; overflow-x: auto; padding: 24px;
+  border: 1px solid var(--chrome-line); border-radius: 12px; background: var(--page); color: var(--ink);
+}
+.comp-cell { flex: none; max-width: 100%; margin: 0; }
+.comp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.comp-cell figcaption { margin-top: 8px; font-size: 12px; color: var(--ink-3, var(--ink)); }
+.comp-missing { margin: 8px 0 0; font-size: 12px; color: var(--chrome-ink-2); }
+
+/* Styles: one group per page. */
+.styles-sheet { max-width: 1200px; padding: 28px 32px 48px; }
+.styles-sheet > .shell-h1 { margin-bottom: 16px; }
+.styles-sheet > .shell-h2 { margin: 28px 0 0; }
+.styles-sheet code { font-family: var(--font-mono); font-size: 12px; color: var(--chrome-ink-2); }
+.styles-family { margin: 0 0 8px; font-size: 12px; color: var(--chrome-ink-2); }
+.styles-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+.styles-chip { width: 84px; }
+.styles-chip-name { margin-top: 6px; font-size: 12px; color: var(--chrome-active); overflow-wrap: anywhere; }
+.styles-chip-value { font-family: var(--font-mono); font-size: 11px; color: var(--chrome-ink-3); }
+.styles-roles td { vertical-align: middle; padding-block: 6px; white-space: nowrap; }
+.styles-roles tbody + tbody td { border-bottom-color: var(--chrome-line); }
+.styles-roles tbody + tbody tr:first-child td { padding-top: 18px; }
+.styles-roles .styles-use { width: 45%; white-space: normal; color: var(--chrome-ink-2); }
+/* A see-through colour is judged on the ground it is made for. */
+.styles-swatch { display: inline-block; width: 40px; height: 24px; margin-right: 8px; overflow: hidden; vertical-align: middle; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--chrome-line); }
+.styles-swatch--dark { background: #18181b; }
+.styles-swatch > span { display: block; height: 100%; }
+.styles-ramp { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--chrome-line); }
+.styles-ramp-steps { display: flex; flex-wrap: wrap; gap: 10px 4px; }
+.styles-step { width: 76px; font-size: 12px; }
+.styles-step-fill { height: 36px; margin-bottom: 4px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.styles-step b { display: block; font-weight: 600; color: var(--chrome-active); }
+.styles-step code { font-size: 11px; }
+.styles-line { display: flex; align-items: baseline; gap: 24px; padding: 14px 0; border-bottom: 1px solid var(--chrome-line); }
+.styles-line-name { width: 110px; flex: none; font-size: 13px; font-weight: 600; color: var(--chrome-active); }
+.styles-line-sample { min-width: 0; color: var(--chrome-active); }
+.styles-line-end { margin-left: auto; white-space: nowrap; }
+.styles-bar { height: 12px; border-radius: 3px; background: var(--chrome-ink-3); }
+.styles-box { width: 84px; height: 56px; border: 1px solid var(--chrome-line); background: var(--chrome-bg); }
+.styles-art { display: block; height: 56px; max-width: 84px; object-fit: contain; }
+.styles-glyph { display: block; width: 24px; height: 24px; color: var(--chrome-active); }
+
+/* A component file opened alone: its cells in a plain row, on the product's page. */
+.cells { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 24px; background: var(--page); color: var(--ink); }
+
+/* Architecture view: drawn from .context/architecture/architecture.js. */
+.arch-view { max-width: 1200px; padding: 28px 32px 96px; font-size: 14px; line-height: 1.5; color: var(--chrome-active); }
+.arch-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
+.arch-card { background: var(--chrome-bg); border: 1px solid var(--chrome-line); border-radius: 12px; }
+.arch-tile { padding: 14px; }
+.arch-tile small { display: block; font-size: 12px; color: var(--chrome-ink-2); }
+.arch-tile b { display: block; font-size: 23px; line-height: 1.25; margin: 4px 0 2px; }
+.arch-tile span { display: block; font-size: 12px; line-height: 1.35; color: var(--chrome-ink-2); }
+.arch-section { margin-top: 36px; scroll-margin-top: 20px; }
+.arch-head { margin-bottom: 10px; }
+.arch-head .shell-h2 { margin: 0; }
+.arch-head p { margin: 0; font-size: 13px; color: var(--chrome-ink-2); }
+.arch-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px; border-bottom: 1px solid var(--chrome-line); }
+.arch-tab { padding: 5px 11px; border: 0; border-radius: 6px; background: none; font: inherit; color: var(--chrome-ink-2); cursor: pointer; }
+.arch-tab:hover { color: var(--chrome-active); }
+.arch-tab[aria-pressed="true"] { background: var(--chrome-soft); color: var(--chrome-active); font-weight: 600; }
+.arch-map { position: relative; display: grid; gap: 64px; padding: 16px; }
+.arch-area { padding: 12px; border-radius: 10px; background: var(--chrome-canvas); }
+.arch-area h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--chrome-ink-2); }
+/* The lines run over the columns and under the boxes. */
+.arch-wires { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.arch-part { position: relative; z-index: 2; padding: 10px 12px; border: 1px solid var(--chrome-line); border-radius: 8px; background: var(--chrome-bg); color: var(--chrome-ink-2); }
+.arch-part + .arch-part { margin-top: 10px; }
+.arch-part b { display: block; font-weight: 600; color: var(--chrome-ink-2); }
+.arch-part span, .arch-part small { display: block; font-size: 12px; line-height: 1.4; }
+.arch-part small { margin-top: 2px; color: var(--chrome-ink-3); }
+.arch-part.is-on { box-shadow: 0 0 0 1.5px var(--chrome-active); border-color: transparent; }
+.arch-part.is-on b { color: var(--chrome-active); }
+.arch-arrow { fill: var(--chrome-active); }
+.arch-link { fill: none; stroke: var(--chrome-active); stroke-width: 1.75; }
+.arch-path { margin: 0; font-weight: 600; }
+.arch-states { display: block; width: 100%; height: auto; }
+.arch-box { fill: var(--chrome-bg); stroke-width: 1.5; }
+.arch-name { font-size: 14px; font-weight: 600; fill: var(--chrome-active); }
+.arch-what { font-size: 11px; fill: var(--chrome-ink-2); }
+.arch-move { font-size: 11px; font-weight: 600; text-anchor: middle; fill: var(--chrome-ink-2); paint-order: stroke; stroke: var(--chrome-bg); stroke-width: 5px; stroke-linejoin: round; }
+.arch-state .arch-box { stroke: var(--chrome-active); stroke-width: 1.5; }
+.arch-state.is-end .arch-box { fill: #d1fae5; stroke: #047857; }
+.arch-state.is-bad .arch-box { stroke-dasharray: 4 3; stroke: var(--chrome-ink-3); }
+.arch-inside { padding: 16px; }
+.arch-layers { display: flex; flex-direction: column; }
+.arch-layer { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 12px; border-radius: 10px; background: var(--chrome-canvas); }
+.arch-layer-head b { display: block; font-size: 14px; font-weight: 600; }
+.arch-layer-head span { font-size: 12px; color: var(--chrome-ink-2); }
+.arch-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.arch-chip { padding: 8px 10px; border: 1px solid var(--chrome-line); border-radius: 8px; background: var(--chrome-bg); }
+.arch-chip b { display: block; font-size: 13px; font-weight: 600; }
+.arch-chip span { display: block; font-size: 11px; line-height: 1.35; color: var(--chrome-ink-2); }
+.arch-down { text-align: center; font-size: 16px; line-height: 22px; color: var(--chrome-ink-3); }
+.arch-tree { display: flex; flex-direction: column; }
+.arch-tree-row { display: grid; grid-template-columns: minmax(220px, 300px) 1fr auto; align-items: center; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--chrome-line); font-size: 13px; }
+.arch-tree-row:last-child { border-bottom: 0; }
+.arch-tree-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.arch-tree-name code { font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+.arch-tree-ico { flex: none; width: 15px; height: 15px; fill: var(--chrome-soft); stroke: var(--chrome-ink-2); stroke-width: 1.2; }
+.arch-tree-does { color: var(--chrome-ink-2); }
+.arch-pill.arch-pill--synced { background: #ccfbf1; color: #0f766e; }
+.arch-pill.arch-pill--local { background: #fef3c7; color: #b45309; }
+@media (max-width: 640px) {
+  .arch-layer { grid-template-columns: 1fr; }
+  .arch-tree-row { grid-template-columns: 1fr auto; }
+  .arch-tree-does { grid-column: 1 / -1; order: 3; }
+}
+.arch-flow { display: grid; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--chrome-line); }
+.arch-flow ol { margin: 0; padding-left: 18px; list-style: decimal; font-size: 13px; color: var(--chrome-ink-2); }
+.arch-scroll { overflow-x: auto; }
+.arch-card .shell-table tr:last-child td { border-bottom: 0; }
+.arch-pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; white-space: nowrap; background: var(--chrome-soft); color: var(--chrome-ink-2); }
+.arch-pill--measured { background: #d1fae5; color: #047857; }
+.arch-pill--assumed { background: #fef3c7; color: #b45309; }
+.arch-pill--unknown { background: #fee2e2; color: #b91c1c; }
+.arch-source { display: block; margin-top: 2px; font-size: 11px; color: var(--chrome-ink-3); }
+.arch-pad { padding: 14px 16px; }
+.arch-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.arch-muted { font-size: 13px; color: var(--chrome-ink-2); }
+.arch-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 12px; }
+.arch-out small { display: block; font-size: 12px; color: var(--chrome-ink-2); }
+.arch-out b { font-size: 20px; font-weight: 600; }
+.arch-warn { color: #b91c1c; }
+.arch-note { margin: 8px 0 0; font-size: 12px; color: var(--chrome-ink-3); }
+.arch-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.arch-gaps { margin: 0; padding: 10px 16px 10px 32px; list-style: disc; font-size: 13px; }
+.arch-gaps li { margin: 6px 0; }

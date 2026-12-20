@@ -1,3 +1,5 @@
+/* Every rule sits in @layer base so a utility on an instance can override it. */
+@layer base {
 /* ============================================================================
    Ritesh Firodiya — the classes its pages and components are built from.
    ============================================================================
@@ -296,4 +298,5 @@ a.glass:hover { border-color: color-mix(in srgb, var(--brand-500) 55%, transpare
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .map-line:not(.map-line--off) { animation: map-flow 1.4s linear infinite; }
   @keyframes map-flow { to { stroke-dashoffset: -13; } }
+}
 }

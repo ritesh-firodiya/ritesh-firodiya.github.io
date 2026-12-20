@@ -8,7 +8,7 @@
  * so a set that passes `babul check` passes here and one that fails is held
  * back. Plus what decides whether a set works once it is on a public host: its
  * files are there, the shell's libraries are the pinned local copies, and the
- * size has a journey.
+ * size has an index page.
  *
  * A size that fails is not published and its reasons are recorded, so the
  * product page says what is missing instead of quietly dropping the section.
@@ -32,10 +32,6 @@ const REQUIRED = ["design.js", "tokens.js", "assets"];
 const LIBS = [
   "tailwind-browser-4.3.5.js",
   "lucide-0.544.0.min.js",
-  "react-18.3.1.min.js",
-  "react-dom-18.3.1.min.js",
-  "reactflow-11.11.4.js",
-  "reactflow-11.11.4.css",
 ];
 
 /* scan.mjs reads a private set. It runs in its own process with an empty
@@ -193,7 +189,7 @@ export async function checkSet(designsDir, shellDir) {
 
   const boot = await readFile(join(shellDir, "boot.js"), "utf8");
   const unpinned = LIBS.filter((l) => !boot.includes(`vendor/${l}`) || !existsSync(join(shellDir, "vendor", l)));
-  shared.push(check("pinned-libs", unpinned.map((l) => `the shell does not load vendor/${l}`), "tailwind 4.3.5, lucide 0.544.0, react 18.3.1, reactflow 11.11.4, local copies"));
+  shared.push(check("pinned-libs", unpinned.map((l) => `the shell does not load vendor/${l}`), "tailwind 4.3.5, lucide 0.544.0, local copies"));
 
   const copied = await exists(join(designsDir, "_shell"));
   shared.push(check("shell", copied ? ["the set holds a copied _shell/"] : [], "no copied _shell/"));
@@ -215,7 +211,7 @@ export async function checkSet(designsDir, shellDir) {
     if (!(await exists(join(designsDir, size)))) continue;
     const checks = [...shared];
     const hasIndex = await exists(join(designsDir, size, "index.html"));
-    checks.push(check("journey", hasIndex ? [] : [`no ${size}/index.html`], `${size}/index.html`));
+    checks.push(check("index", hasIndex ? [] : [`no ${size}/index.html`], `${size}/index.html`));
 
     /* Without its files or the shell's libraries a size cannot be scanned at all. */
     if (!shared.filter((c) => c.id === "files" || c.id === "pinned-libs").every((c) => c.ok)) {
